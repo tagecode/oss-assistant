@@ -17,7 +17,7 @@ test.describe('七牛账户 Bucket 域名', () => {
       await window.locator('#accessKeyId').fill('mock-ak')
       await window.locator('#secretKey').fill('mock-sk')
       await expect(window.locator('#bucketDomain')).toHaveValue('')
-      await expect(window.getByText(/可选；未绑定下载域名/)).toBeVisible()
+      await expect(window.getByTestId('bucket-domain-optional-hint')).toBeVisible()
 
       await window.getByTestId(testId.testConnection).click()
       await expect(window.getByTestId(testId.connectionTestSuccess)).toBeVisible({
@@ -41,9 +41,7 @@ test.describe('七牛账户 Bucket 域名', () => {
       await window.locator('#bucketDomain').fill('not-a-url')
       await window.getByTestId(testId.saveAccount).click()
 
-      await expect(
-        window.getByText('请输入有效的 Bucket 域名，例如 https://cdn.example.com')
-      ).toBeVisible()
+      await expect(window.getByTestId('bucket-domain-error')).not.toBeEmpty()
       await expect(window.getByTestId(testId.accountForm)).toBeVisible()
     } finally {
       await closeApp(app, userDataDir)

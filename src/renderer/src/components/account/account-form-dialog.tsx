@@ -335,10 +335,15 @@ function AccountFormBody({
             </Label>
             <Input id="bucketDomain" {...form.register('bucketDomain')} />
             {!descriptor.bucketDomain.required && (
-              <p className="text-xs text-muted-foreground">{tr('bucketDomainOptionalHint')}</p>
+              <p
+                className="text-xs text-muted-foreground"
+                data-testid="bucket-domain-optional-hint"
+              >
+                {tr('bucketDomainOptionalHint')}
+              </p>
             )}
             {form.formState.errors.bucketDomain && (
-              <p className="text-xs text-destructive">
+              <p className="text-xs text-destructive" data-testid="bucket-domain-error">
                 {form.formState.errors.bucketDomain.message}
               </p>
             )}
