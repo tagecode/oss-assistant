@@ -32,9 +32,9 @@
 
 | 平台    | 文件名示例                                |
 | ------- | ----------------------------------------- |
-| Windows | `oss-assistant-v1.1.2-win-x64-setup.exe`  |
-| macOS   | `oss-assistant-v1.1.2-mac-arm64.dmg`      |
-| Linux   | `oss-assistant-v1.1.2-linux-x64.AppImage` |
+| Windows | `oss-assistant-v1.2.0-win-x64-setup.exe`  |
+| macOS   | `oss-assistant-v1.2.0-mac-arm64.dmg`      |
+| Linux   | `oss-assistant-v1.2.0-linux-x64.AppImage` |
 
 > **未签名构建**：本项目发布包没有代码签名和 Apple 公证。macOS 首次打开需在「系统设置 → 隐私与安全性」中允许，Windows 可能触发 SmartScreen 提示；应用不会静默下载或安装更新，需要从 Releases 手动下载安装包。详见 [未签名构建说明](docs/UNSIGNED_BUILD.md)。
 

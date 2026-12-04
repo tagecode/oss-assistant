@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Added
 
 - **更新提示与手动下载入口**：检查到新版本后主界面显示版本横幅，可直接打开对应 GitHub Release；设置页新增「检查更新」按钮和检查结果提示。未签名构建仍不静默下载/安装
@@ -102,7 +104,8 @@
 - Access Key 与 Secret 不以明文写入本地持久化文件
 - 诊断日志与错误提示经过脱敏处理，不包含明文密钥
 
-[Unreleased]: https://github.com/tagecode/oss-assistant/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/tagecode/oss-assistant/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/tagecode/oss-assistant/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/tagecode/oss-assistant/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tagecode/oss-assistant/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/tagecode/oss-assistant/compare/v1.0.1...v1.1.0
