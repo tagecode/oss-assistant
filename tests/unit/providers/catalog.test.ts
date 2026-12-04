@@ -21,7 +21,7 @@ describe('provider catalog', () => {
   it('exposes provider-specific fields through the descriptor', () => {
     expect(getProviderDescriptor('qiniu').bucketDomain).toEqual({
       visible: true,
-      required: true
+      required: false
     })
     expect(getProviderDescriptor('tencent-cos').bucketDomain.visible).toBe(false)
     expect(getProviderDescriptor('tencent-cos').defaultRegion).toBe('ap-guangzhou')

@@ -48,7 +48,10 @@ export const testId = {
   updateBanner: 'update-banner',
   updateDownload: 'update-download',
   updateDismiss: 'update-dismiss',
-  exportDiagnostics: 'export-diagnostics'
+  exportDiagnostics: 'export-diagnostics',
+  providerPicker: 'provider-picker',
+  providerOptionsPanel: 'provider-options-panel',
+  providerSearch: 'provider-search'
 } as const
 
 export async function openTransferCenter(window: Page): Promise<void> {

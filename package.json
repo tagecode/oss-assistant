@@ -26,6 +26,7 @@
     "test:coverage": "vitest run --config vitest.config.ts --coverage && vitest run --config vitest.config.web.ts --coverage",
     "test:watch": "vitest --config vitest.config.ts",
     "test:e2e": "playwright test",
+    "test:integration": "vitest run --config vitest.config.integration.ts",
     "start": "node scripts/dev.mjs preview",
     "start:strict": "electron-vite preview",
     "dev": "node scripts/dev.mjs",

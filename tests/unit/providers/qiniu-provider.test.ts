@@ -1,9 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { mkdtempSync, writeFileSync } from 'fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { QiniuProvider } from '../../../src/main/providers/qiniu-provider'
 
+const s3SendMock = vi.hoisted(() => vi.fn())
 const listPrefixMock = vi.fn()
 const listBucketMock = vi.fn()
 const getBucketInfoMock = vi.fn()
@@ -14,6 +15,15 @@ const { resumePutStreamMock, recorderGetSyncMock, recorderDeleteSyncMock, putExt
     recorderDeleteSyncMock: vi.fn(),
     putExtraCreateMock: vi.fn()
   }))
+
+vi.mock('@aws-sdk/client-s3', () => ({
+  S3Client: class {
+    send = s3SendMock
+  },
+  GetObjectCommand: class {
+    constructor(public input: unknown) {}
+  }
+}))
 
 vi.mock('qiniu', () => {
   class MockMac {
@@ -187,6 +197,27 @@ describe('QiniuProvider', () => {
     expect(checkpoint.resumeKey).toEqual(expect.any(String))
     expect(recorderDeleteSyncMock).toHaveBeenCalledWith(checkpoint.resumeKey)
     expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ progressPercent: 100 }))
+  })
+
+  it('downloads through the Qiniu S3 endpoint when no CDN domain is configured', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'oss-assistant-qiniu-'))
+    const localPath = join(dir, 'downloaded.txt')
+    s3SendMock.mockResolvedValue({
+      Body: (async function* () {
+        yield Buffer.from('hello ')
+        yield Buffer.from('s3')
+      })(),
+      ContentLength: 8
+    })
+
+    const provider = new QiniuProvider()
+    const onProgress = vi.fn()
+    await provider.downloadObject(credentials, 'assets', 'notes.txt', localPath, { onProgress })
+
+    expect(readFileSync(localPath, 'utf8')).toBe('hello s3')
+    expect(onProgress).toHaveBeenLastCalledWith(
+      expect.objectContaining({ transferredBytes: 8, progressPercent: 100 })
+    )
   })
 
   it('cancels a resumable upload and clears its resume record', async () => {

@@ -18,6 +18,7 @@ export type AccountFormValidationMessages = {
   validationSecretKey: string
   validationRegion: string
   validationBucketDomain: string
+  validationBucketDomainFormat: string
   validationEndpoint: string
 }
 
@@ -47,6 +48,15 @@ export function isProviderFieldRequired(
   return getProviderDescriptor(provider)[field].required
 }
 
+export function isValidBucketDomain(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname.length > 0
+  } catch {
+    return false
+  }
+}
+
 export function validateAccountForm(
   data: AccountFormValues,
   account: AccountPublic | null | undefined,
@@ -73,15 +83,17 @@ export function validateAccountForm(
 
   const descriptor = getProviderDescriptor(data.provider)
 
-  if (descriptor.bucketDomain.visible && descriptor.bucketDomain.required) {
+  if (descriptor.bucketDomain.visible) {
     const bucketDomain = getEffectiveProviderField(
       data.bucketDomain,
       account,
       data.provider,
       'bucketDomain'
     )
-    if (!bucketDomain) {
+    if (descriptor.bucketDomain.required && !bucketDomain) {
       issues.push({ path: 'bucketDomain', message: messages.validationBucketDomain })
+    } else if (bucketDomain && !isValidBucketDomain(bucketDomain)) {
+      issues.push({ path: 'bucketDomain', message: messages.validationBucketDomainFormat })
     }
   }
 

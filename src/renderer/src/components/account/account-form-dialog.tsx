@@ -97,6 +97,7 @@ function AccountFormBody({
             validationSecretKey: tr('validationSecretKey'),
             validationRegion: tr('validationRegion'),
             validationBucketDomain: tr('validationBucketDomain'),
+            validationBucketDomainFormat: tr('validationBucketDomainFormat'),
             validationEndpoint: tr('validationEndpoint')
           })) {
             ctx.addIssue({
@@ -333,6 +334,9 @@ function AccountFormBody({
               {descriptor.bucketDomain.required && <RequiredMark />}
             </Label>
             <Input id="bucketDomain" {...form.register('bucketDomain')} />
+            {!descriptor.bucketDomain.required && (
+              <p className="text-xs text-muted-foreground">{tr('bucketDomainOptionalHint')}</p>
+            )}
             {form.formState.errors.bucketDomain && (
               <p className="text-xs text-destructive">
                 {form.formState.errors.bucketDomain.message}

@@ -92,16 +92,40 @@ describe('AccountFormDialog', () => {
     expect(screen.getByText('请输入 Access Key ID')).toBeInTheDocument()
   })
 
-  it('shows error when bucket domain is missing for qiniu', async () => {
+  it('allows saving a new qiniu account without a bucket domain', async () => {
     const user = userEvent.setup()
-    renderDialog()
+    const { onSave } = renderDialog()
 
     await user.type(screen.getByLabelText('账户名称'), '新账户')
     await user.type(screen.getByLabelText(/^Access Key ID/), 'AKID_NEW')
     await user.type(screen.getByLabelText(/^Secret Key/), 'SECRET_NEW')
     await user.click(screen.getByRole('button', { name: '保存' }))
 
-    expect(await screen.findByText('请输入 Bucket 域名（下载文件需要）')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledOnce()
+    })
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'qiniu',
+        bucketDomain: undefined
+      })
+    )
+  })
+
+  it('shows a format error for a malformed bucket domain', async () => {
+    const user = userEvent.setup()
+    const { onSave } = renderDialog()
+
+    await user.type(screen.getByLabelText('账户名称'), '新账户')
+    await user.type(screen.getByLabelText(/^Access Key ID/), 'AKID_NEW')
+    await user.type(screen.getByLabelText(/^Secret Key/), 'SECRET_NEW')
+    await user.type(screen.getByLabelText(/Bucket 域名/), 'not-a-url')
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    expect(
+      await screen.findByText('请输入有效的 Bucket 域名，例如 https://cdn.example.com')
+    ).toBeInTheDocument()
+    expect(onSave).not.toHaveBeenCalled()
   })
 
   it('allows saving edited qiniu account without re-entering bucket domain', async () => {

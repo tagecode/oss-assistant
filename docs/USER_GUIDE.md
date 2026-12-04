@@ -22,11 +22,13 @@
 4. 点击「测试连接」确认凭证有效
 5. 点击「保存」；已创建的账户不能修改服务商，如需更换请新建账户
 
+七牛云未绑定下载域名时，会自动使用 S3 兼容端点下载；如填写 Bucket 域名，需为 `http(s)://` 地址。
+
 支持的服务商：
 
 | 服务商       | 必填字段                                                      |
 | ------------ | ------------------------------------------------------------- |
-| 七牛云 Kodo  | Access Key、Secret Key、区域（z0/z1/z2）                      |
+| 七牛云 Kodo  | Access Key、Secret Key、区域（z0/z1/z2）；Bucket 域名可选     |
 | 阿里云 OSS   | AccessKey ID、Secret、区域                                    |
 | 腾讯云 COS   | SecretId、SecretKey、区域；存储桶名需包含 APPID               |
 | 华为云 OBS   | Access Key ID、Secret Access Key、区域（走 S3 兼容接口）      |

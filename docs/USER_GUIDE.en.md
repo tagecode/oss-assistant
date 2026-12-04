@@ -22,11 +22,13 @@ Download the installer for your platform from the [Releases](https://github.com/
 4. Click **Test connection** to verify the credentials
 5. Click **Save**. The provider of an existing account cannot be changed; create a new account to switch providers
 
+If no download domain is bound for Qiniu, downloads use the S3-compatible endpoint automatically. If a bucket domain is provided, it must be an `http(s)://` URL.
+
 Supported providers:
 
 | Provider                | Required fields                                                               |
 | ----------------------- | ----------------------------------------------------------------------------- |
-| Qiniu Kodo              | Access Key, Secret Key, region (z0 / z1 / z2)                                 |
+| Qiniu Kodo              | Access Key, Secret Key, region (z0 / z1 / z2); bucket domain is optional      |
 | Alibaba Cloud OSS       | AccessKey ID, Secret, region                                                  |
 | Tencent Cloud COS       | SecretId, SecretKey, region; bucket name must include APPID                   |
 | Huawei Cloud OBS        | Access Key ID, Secret Access Key, region (S3-compatible API)                  |

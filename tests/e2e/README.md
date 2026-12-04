@@ -37,16 +37,20 @@ bash scripts/ci-run-e2e.sh
 
 ## 测试范围
 
-| 文件                               | 说明                                                   |
-| ---------------------------------- | ------------------------------------------------------ |
-| `app-launch.spec.ts`               | 应用启动冒烟（无需云凭证）                             |
-| `window-chrome.spec.ts`            | 自绘标题栏、无边框窗口与最小化/最大化/还原（无需凭证） |
-| `ui-navigation.spec.ts`            | 空状态、设置、帮助对话框导航（无需云凭证）             |
-| `settings-and-diagnostics.spec.ts` | 设置保存、诊断导出脱敏（无需云凭证）                   |
-| `credential-storage.spec.ts`       | 无 keyring 时设置页启用内存密钥、重启后仍可解密        |
-| `cloud-workflow.spec.ts`           | 云存储完整流程（Mock 或七牛凭证）                      |
-| `transfer-progress.spec.ts`        | 上传/下载进度与速度展示（Mock 或七牛凭证）             |
-| `multipart-transfer.spec.ts`       | 分片上传、自动/手动断点续传、取消与状态筛选（仅 Mock） |
+| 文件                               | 说明                                                                |
+| ---------------------------------- | ------------------------------------------------------------------- |
+| `app-launch.spec.ts`               | 应用启动冒烟（无需云凭证）                                          |
+| `window-chrome.spec.ts`            | 自绘标题栏、无边框窗口与最小化/最大化/还原（无需凭证）              |
+| `ui-navigation.spec.ts`            | 空状态、设置、帮助对话框导航（无需云凭证）                          |
+| `settings-and-diagnostics.spec.ts` | 设置保存、诊断导出脱敏（无需云凭证）                                |
+| `credential-storage.spec.ts`       | 无 keyring 时设置页启用内存密钥、重启后仍可解密                     |
+| `cloud-workflow.spec.ts`           | 云存储完整流程（Mock 或七牛凭证）                                   |
+| `transfer-progress.spec.ts`        | 上传/下载进度与速度展示（Mock 或七牛凭证）                          |
+| `multipart-transfer.spec.ts`       | 分片上传、自动/手动断点续传、取消与状态筛选（仅 Mock）              |
+| `account-management.spec.ts`       | 文件夹导航、对象属性、账户编辑/删除（仅 Mock）                      |
+| `tencent-account.spec.ts`          | 腾讯云 COS 账户字段与保存（仅 Mock）                                |
+| `qiniu-optional-domain.spec.ts`    | 七牛 Bucket 域名可留空、填写时校验格式（仅 Mock）                   |
+| `real-cloud.spec.ts`               | 三个真实账号的连接、上传、下载、删除全流程（需 `E2E_REAL_CLOUD=1`） |
 
 E2E 断言使用 `data-testid` 与稳定表单 `id`（如 `#name`），不依赖界面语言。
 公共选择器见 `tests/e2e/helpers/locators.ts`。
@@ -88,6 +92,25 @@ Mock Provider 还支持几个仅测试用的开关：
 `multipart-transfer.spec.ts` 自动跳过；`account-management.spec.ts` 也依赖 Mock Provider。`credential-storage.spec.ts` 需要 Mock
 Provider 创建账户，未设置 `E2E_MOCK_CLOUD=1` 时也跳过。它只在没有系统密钥环的
 环境执行（CI 的 headless Linux），因此本地 macOS 上通常是 skipped。
+
+### 真实三云账户（本地手动）
+
+`real-cloud.spec.ts` 会依次通过界面添加七牛云、阿里云 OSS、AWS S3 三个账户，
+再逐个执行连接测试、上传、下载、删除。需要先构建并设置：
+
+- `E2E_REAL_CLOUD=1`
+- `E2E_REAL_BUCKET`：三个账号共用的 Bucket
+- `E2E_QINIU_ACCESS_KEY` / `E2E_QINIU_SECRET_KEY` / `E2E_QINIU_REGION` / `E2E_QINIU_BUCKET_DOMAIN`
+- `E2E_ALIYUN_ACCESS_KEY` / `E2E_ALIYUN_SECRET_KEY` / `E2E_ALIYUN_REGION`
+- `E2E_AWS_ACCESS_KEY` / `E2E_AWS_SECRET_KEY` / `E2E_AWS_REGION`
+
+命令：
+
+```bash
+E2E_REAL_CLOUD=1 E2E_REAL_BUCKET=... pnpm test:e2e tests/e2e/real-cloud.spec.ts
+```
+
+七牛空间没有绑定下载域名时，`QiniuProvider` 会自动回退到七牛的 S3 兼容端点下载。
 
 ## 跨平台与真实云
 

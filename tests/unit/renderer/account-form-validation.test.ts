@@ -11,7 +11,8 @@ const messages = {
   validationAccessKeyId: '请输入 Access Key ID',
   validationSecretKey: '请输入 Secret Key',
   validationRegion: '请选择区域',
-  validationBucketDomain: '请输入 Bucket 域名（下载文件需要）',
+  validationBucketDomain: '请输入 Bucket 域名',
+  validationBucketDomainFormat: '请输入有效的 Bucket 域名',
   validationEndpoint: '请输入 Endpoint'
 }
 
@@ -28,7 +29,7 @@ const qiniuAccount: AccountPublic = {
 }
 
 describe('account-form-validation', () => {
-  it('requires bucket domain for qiniu on new account', () => {
+  it('allows missing bucket domain for qiniu on new account', () => {
     const issues = validateAccountForm(
       {
         name: '测试',
@@ -41,9 +42,26 @@ describe('account-form-validation', () => {
       messages
     )
 
+    expect(issues.find((issue) => issue.path === 'bucketDomain')).toBeUndefined()
+  })
+
+  it('rejects a malformed bucket domain when one is provided', () => {
+    const issues = validateAccountForm(
+      {
+        name: '测试',
+        provider: 'qiniu',
+        accessKeyId: 'AK',
+        secretKey: 'SK',
+        region: 'z0',
+        bucketDomain: 'not-a-url'
+      },
+      null,
+      messages
+    )
+
     expect(issues).toContainEqual({
       path: 'bucketDomain',
-      message: messages.validationBucketDomain
+      message: messages.validationBucketDomainFormat
     })
   })
 
@@ -104,7 +122,7 @@ describe('account-form-validation', () => {
   })
 
   it('marks provider-specific required fields', () => {
-    expect(isProviderFieldRequired('qiniu', 'bucketDomain')).toBe(true)
+    expect(isProviderFieldRequired('qiniu', 'bucketDomain')).toBe(false)
     expect(isProviderFieldRequired('aws-s3', 'endpoint')).toBe(false)
     expect(isProviderFieldRequired('s3-compatible', 'endpoint')).toBe(true)
   })

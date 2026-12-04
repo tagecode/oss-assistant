@@ -208,7 +208,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     regions: QINIU_REGIONS,
     defaultRegion: 'z0',
     endpoint: { visible: false, required: false },
-    bucketDomain: { visible: true, required: true },
+    bucketDomain: { visible: true, required: false },
     pathStyleAccess: { visible: false, required: false },
     s3Compatible: false
   },

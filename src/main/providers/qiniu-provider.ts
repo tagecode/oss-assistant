@@ -1,3 +1,4 @@
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import * as qiniu from 'qiniu'
 import { randomUUID } from 'crypto'
 import { createReadStream, createWriteStream } from 'fs'
@@ -30,6 +31,14 @@ interface QiniuResumeRecorder {
 }
 
 const QINIU_RESUME_DIR = join(tmpdir(), 'oss-assistant-qiniu-resume')
+
+const QINIU_S3_REGION: Record<string, string> = {
+  z0: 'cn-east-1',
+  z1: 'cn-north-1',
+  z2: 'cn-south-1',
+  na0: 'us-north-1',
+  as0: 'ap-southeast-1'
+}
 
 export class QiniuProvider implements StorageProvider {
   private getMac(credentials: ProviderCredentials): qiniu.auth.digest.Mac {
@@ -313,6 +322,59 @@ export class QiniuProvider implements StorageProvider {
     }
   }
 
+  private getS3Region(credentials: ProviderCredentials): string {
+    return QINIU_S3_REGION[credentials.region ?? ''] ?? 'cn-east-1'
+  }
+
+  /**
+   * 七牛的下载域名需要单独绑定；没有域名或域名未指向该空间时，原生下载会 404。
+   * 七牛同时提供 S3 兼容端点，这里作为兜底，避免账户可用但无法下载。
+   */
+  private async downloadViaS3(
+    credentials: ProviderCredentials,
+    bucket: string,
+    key: string,
+    localPath: string,
+    options: TransferOptions
+  ): Promise<void> {
+    const region = this.getS3Region(credentials)
+    const client = new S3Client({
+      region,
+      endpoint: `https://s3.${region}.qiniucs.com`,
+      forcePathStyle: true,
+      credentials: {
+        accessKeyId: credentials.accessKeyId,
+        secretAccessKey: credentials.secretKey
+      }
+    })
+    const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+    const total = response.ContentLength ?? 0
+    const startTime = Date.now()
+    let transferred = 0
+    const writer = createWriteStream(localPath)
+
+    try {
+      const body = response.Body
+      if (!body) throw new Error('无法读取响应流')
+      for await (const chunk of body as AsyncIterable<Uint8Array>) {
+        if (options.signal?.aborted) throw new Error('下载已取消')
+        const buffer = Buffer.from(chunk)
+        transferred += buffer.length
+        await new Promise<void>((resolve, reject) => {
+          writer.write(buffer, (error) => (error ? reject(error) : resolve()))
+        })
+        options.onProgress?.(calcProgress(transferred, total || transferred, startTime))
+      }
+      await new Promise<void>((resolve, reject) => {
+        writer.end(() => resolve())
+        writer.on('error', reject)
+      })
+    } catch (error) {
+      writer.destroy()
+      throw error
+    }
+  }
+
   async downloadObject(
     credentials: ProviderCredentials,
     bucket: string,
@@ -321,36 +383,46 @@ export class QiniuProvider implements StorageProvider {
     options: TransferOptions = {}
   ): Promise<void> {
     try {
-      const mac = this.getMac(credentials)
-      const bucketManager = new qiniu.rs.BucketManager(mac, this.getConfig(credentials))
-      const deadline = Math.floor(Date.now() / 1000) + 3600
-      const domain = credentials.bucketDomain || `https://${bucket}.qiniudn.com`
-      const privateUrl = bucketManager.privateDownloadUrl(domain, key, deadline)
-
-      const response = await fetch(privateUrl, { signal: options.signal })
-      if (!response.ok) throw new Error(`下载失败: ${response.statusText}`)
-
-      const total = Number(response.headers.get('content-length') || 0)
-      const startTime = Date.now()
-      let transferred = 0
-
-      const writer = createWriteStream(localPath)
-      const reader = response.body?.getReader()
-      if (!reader) throw new Error('无法读取响应流')
-
-      while (true) {
-        if (options.signal?.aborted) throw new Error('下载已取消')
-        const { done, value } = await reader.read()
-        if (done) break
-        transferred += value.length
-        writer.write(Buffer.from(value))
-        options.onProgress?.(calcProgress(transferred, total || transferred, startTime))
+      if (!credentials.bucketDomain) {
+        await this.downloadViaS3(credentials, bucket, key, localPath, options)
+        return
       }
 
-      await new Promise<void>((resolve, reject) => {
-        writer.end(() => resolve())
-        writer.on('error', reject)
-      })
+      try {
+        const mac = this.getMac(credentials)
+        const bucketManager = new qiniu.rs.BucketManager(mac, this.getConfig(credentials))
+        const deadline = Math.floor(Date.now() / 1000) + 3600
+        const privateUrl = bucketManager.privateDownloadUrl(credentials.bucketDomain, key, deadline)
+
+        const response = await fetch(privateUrl, { signal: options.signal })
+        if (!response.ok) throw new Error(`下载失败: ${response.statusText}`)
+
+        const total = Number(response.headers.get('content-length') || 0)
+        const startTime = Date.now()
+        let transferred = 0
+
+        const writer = createWriteStream(localPath)
+        const reader = response.body?.getReader()
+        if (!reader) throw new Error('无法读取响应流')
+
+        while (true) {
+          if (options.signal?.aborted) throw new Error('下载已取消')
+          const { done, value } = await reader.read()
+          if (done) break
+          transferred += value.length
+          writer.write(Buffer.from(value))
+          options.onProgress?.(calcProgress(transferred, total || transferred, startTime))
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          writer.end(() => resolve())
+          writer.on('error', reject)
+        })
+      } catch (error) {
+        const mapped = mapError(error)
+        if (mapped.code !== 'NOT_FOUND') throw error
+        await this.downloadViaS3(credentials, bucket, key, localPath, options)
+      }
     } catch (error) {
       throw mapError(error)
     }
