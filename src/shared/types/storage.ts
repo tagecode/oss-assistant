@@ -124,6 +124,15 @@ export interface CredentialStorageStatus {
   fallbackEnabled: boolean
 }
 
+/**
+ * 更新检查结果。未签名构建不下载也不安装更新，只把新版本号交给渲染进程，
+ * 由用户手动前往 GitHub Release 下载。
+ */
+export type UpdateStatus =
+  | { state: 'idle' | 'checking' | 'not-available'; currentVersion: string }
+  | { state: 'available'; currentVersion: string; version: string }
+  | { state: 'error' | 'unsupported'; currentVersion: string; message: string }
+
 export interface DiagnosticInfo {
   appVersion: string
   electronVersion: string

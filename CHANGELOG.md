@@ -7,9 +7,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **更新提示与手动下载入口**：检查到新版本后主界面显示版本横幅，可直接打开对应 GitHub Release；设置页新增「检查更新」按钮和检查结果提示。未签名构建仍不静默下载/安装
+
 ### Changed
 
-- 补充未签名构建说明：macOS Gatekeeper / Windows SmartScreen 的首次启动处理、macOS 自动更新可能失败及手动安装方式
+- 补充未签名构建说明：macOS Gatekeeper / Windows SmartScreen 的首次启动处理、更新提示与手动安装方式
+- README 与用户指南更正自动更新描述：应用只检查版本并提示，不再声称会自动下载
 
 ## [1.1.2] - 2026-11-22
 

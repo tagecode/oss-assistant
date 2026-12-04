@@ -42,8 +42,12 @@ export const testId = {
   windowClose: 'window-close',
   settingsLogRetention: 'settings-log-retention',
   settingsAutoUpdate: 'settings-auto-update',
+  settingsCheckUpdate: 'settings-check-update',
   settingsAllowInsecureCredentials: 'settings-allow-insecure-credentials',
   credentialWarning: 'credential-warning',
+  updateBanner: 'update-banner',
+  updateDownload: 'update-download',
+  updateDismiss: 'update-dismiss',
   exportDiagnostics: 'export-diagnostics'
 } as const
 

@@ -32,9 +32,15 @@ test.describe('自绘窗口标题栏', () => {
       // 无边框窗口没有系统标题栏，客户区应当和窗口区域完全重合。
       const initial = await windowState()
       expect(initial.bounds).toEqual(initial.content)
-      expect(initial.maximized).toBe(false)
 
       const maximize = window.getByTestId(testId.windowMaximize)
+      // macOS CI 的虚拟显示器可能小于默认 1280×800，Electron 会直接以最大化状态
+      // 启动。先归一化到还原态，再验证最大化/还原，避免测试依赖 runner 分辨率。
+      if (initial.maximized) {
+        await maximize.click()
+        await expect.poll(async () => (await windowState()).maximized).toBe(false)
+      }
+
       await maximize.click()
       await expect.poll(async () => (await windowState()).maximized).toBe(true)
       await expect(maximize).toHaveAttribute('data-maximized', 'true')

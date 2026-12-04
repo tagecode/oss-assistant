@@ -22,6 +22,8 @@ describe('security', () => {
     expect(ALLOWED_IPC_CHANNELS).toContain('fs:resolveDownloadPaths')
     expect(ALLOWED_IPC_CHANNELS).toContain('window:toggleMaximize')
     expect(ALLOWED_IPC_CHANNELS).toContain('window:close')
+    expect(ALLOWED_IPC_CHANNELS).toContain('update:check')
+    expect(ALLOWED_IPC_CHANNELS).toContain('app:openReleasePage')
   })
 
   it('defines production CSP', () => {

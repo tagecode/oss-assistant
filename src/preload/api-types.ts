@@ -6,12 +6,17 @@ import type {
   CredentialStorageStatus,
   DiagnosticInfo,
   ListObjectsResult,
-  TransferTask
+  TransferTask,
+  UpdateStatus
 } from '../shared/types/storage'
 
 export interface OssApi {
   getVersion: () => Promise<string>
   getPlatform: () => Promise<string>
+  openReleasePage: (version: string) => Promise<void>
+  getUpdateStatus: () => Promise<UpdateStatus>
+  checkForUpdates: () => Promise<UpdateStatus>
+  onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void
   windowMinimize: () => Promise<void>
   windowToggleMaximize: () => Promise<boolean>
   windowClose: () => Promise<void>

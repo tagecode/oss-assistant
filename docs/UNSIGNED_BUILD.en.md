@@ -22,7 +22,7 @@ Do not disable Gatekeeper globally. The app only needs one confirmation on first
 
 ### Auto-update
 
-macOS auto-updates rely on the system validating the app's code signature. Auto-update **may fail** for unsigned builds. If an update fails or the app will not start after updating:
+Unsigned builds never download or install updates silently. The app only checks GitHub Releases for a new version and then shows a notice with a **Download** button. You can also upgrade manually:
 
 1. Download the latest `.dmg` from Releases;
 2. Drag the app into **Applications**, replacing the old version;
@@ -43,7 +43,7 @@ If your browser flags the download as uncommon, keep it only after confirming it
 
 ### Auto-update
 
-Windows update packages are downloaded over HTTPS from GitHub Releases and verified against the SHA-512 in `latest.yml`. Being unsigned does not block the hash check, but SmartScreen may still warn about a new installer. If auto-update fails, download the latest installer manually.
+Windows builds do not update silently either: when a new version is found, the app points you to GitHub Releases so you can download and run `setup.exe` manually. Only use assets from this project's official Releases; SmartScreen may still warn about an unsigned installer.
 
 ## Linux
 

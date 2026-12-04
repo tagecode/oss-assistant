@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { app } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { UpdateService } from '../../../src/main/services/update-service'
+import { buildReleasePageUrl, UpdateService } from '../../../src/main/services/update-service'
 import type { SettingsService } from '../../../src/main/services/settings-service'
 import type { DiagnosticService } from '../../../src/main/services/diagnostic-service'
 
@@ -43,7 +43,7 @@ describe('UpdateService', () => {
     createService()
 
     expect(autoUpdater.autoDownload).toBe(false)
-    expect(autoUpdater.autoInstallOnAppQuit).toBe(true)
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
     expect(vi.mocked(autoUpdater.on).mock.calls.map(([event]) => event)).toEqual([
       'error',
       'update-available',
@@ -84,6 +84,58 @@ describe('UpdateService', () => {
     service.onSettingsChanged()
 
     expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
+  })
+
+  it('publishes a checking then available status', async () => {
+    packaged.isPackaged = true
+    const { service } = createService(true)
+    const statuses: string[] = []
+    service.subscribe((status) => statuses.push(status.state))
+    const listeners = new Map(
+      vi.mocked(autoUpdater.on).mock.calls.map(([event, listener]) => [event, listener])
+    )
+    vi.mocked(autoUpdater.checkForUpdates).mockImplementation(async () => {
+      listeners.get('update-available')?.({ version: '1.2.3' })
+    })
+
+    await service.checkForUpdates()
+
+    expect(statuses).toEqual(['checking', 'available'])
+    expect(service.getStatus()).toMatchObject({ state: 'available', version: '1.2.3' })
+  })
+
+  it('falls back to not-available when no lifecycle event arrives', async () => {
+    packaged.isPackaged = true
+    const { service } = createService(true)
+
+    const status = await service.checkForUpdates()
+
+    expect(status.state).toBe('not-available')
+  })
+
+  it('builds the release page URL from the version', () => {
+    expect(buildReleasePageUrl('1.2.3')).toBe(
+      'https://github.com/tagecode/oss-assistant/releases/tag/v1.2.3'
+    )
+  })
+
+  it('reports unsupported in development mode', async () => {
+    const { service } = createService(true)
+
+    const status = await service.checkForUpdates()
+
+    expect(status.state).toBe('unsupported')
+    expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
+  })
+
+  it('publishes an error status when the check fails', async () => {
+    packaged.isPackaged = true
+    vi.mocked(autoUpdater.checkForUpdates).mockRejectedValue(new Error('network down'))
+    const { service } = createService(true)
+
+    const status = await service.checkForUpdates()
+
+    expect(status).toMatchObject({ state: 'error', message: 'network down' })
   })
 
   it('logs updater lifecycle events', () => {

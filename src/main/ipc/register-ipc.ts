@@ -1,4 +1,4 @@
-import { ipcMain, dialog, app, BrowserWindow } from 'electron'
+import { ipcMain, dialog, app, BrowserWindow, shell } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import { isAllowedChannel } from '../security'
 import { AccountService } from '../services/account-service'
@@ -7,7 +7,7 @@ import { SettingsService } from '../services/settings-service'
 import { StorageService } from '../services/storage-service'
 import { TransferService } from '../services/transfer-service'
 import { DiagnosticService } from '../services/diagnostic-service'
-import { UpdateService } from '../services/update-service'
+import { UpdateService, buildReleasePageUrl } from '../services/update-service'
 import type { AccountInput, AppSettings } from '../../shared/types/storage'
 import { pathsExist, resolveDownloadPath, uniqueDownloadPath } from '../services/path-utils'
 
@@ -22,6 +22,14 @@ export function registerIpcHandlers(
 ): void {
   registerIpcHandler('app:getVersion', () => app.getVersion())
   registerIpcHandler('app:getPlatform', () => process.platform)
+  registerIpcHandler('app:openReleasePage', async (_e, version: string) => {
+    if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) {
+      throw new Error(`Invalid release version: ${version}`)
+    }
+    await shell.openExternal(buildReleasePageUrl(version))
+  })
+  registerIpcHandler('update:getStatus', () => updateService.getStatus())
+  registerIpcHandler('update:check', () => updateService.checkForUpdates())
 
   const windowFromEvent = (event: IpcMainInvokeEvent): BrowserWindow | null =>
     BrowserWindow.fromWebContents(event.sender)

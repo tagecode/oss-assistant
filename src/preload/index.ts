@@ -1,10 +1,18 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { OssApi } from './api-types'
-import type { TransferTask } from '../shared/types/storage'
+import type { TransferTask, UpdateStatus } from '../shared/types/storage'
 
 const api: OssApi = {
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
   getPlatform: () => ipcRenderer.invoke('app:getPlatform'),
+  openReleasePage: (version) => ipcRenderer.invoke('app:openReleasePage', version),
+  getUpdateStatus: () => ipcRenderer.invoke('update:getStatus'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  onUpdateStatus: (callback) => {
+    const handler = (_: Electron.IpcRendererEvent, status: UpdateStatus): void => callback(status)
+    ipcRenderer.on('update:status', handler)
+    return () => ipcRenderer.removeListener('update:status', handler)
+  },
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowToggleMaximize: () => ipcRenderer.invoke('window:toggleMaximize'),
   windowClose: () => ipcRenderer.invoke('window:close'),

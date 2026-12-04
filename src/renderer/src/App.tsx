@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Providers } from './app/providers'
 import { AppHeader } from './components/layout/app-header'
+import { UpdateBanner } from './components/layout/update-banner'
 import { StatusBar } from './components/layout/status-bar'
 import { Toolbar } from './components/layout/toolbar'
 import { AccountList, AccountEmptyState } from './components/account/account-list'
@@ -203,6 +204,7 @@ function AppContent(): React.JSX.Element {
           activeTaskCount={activeCount}
           onToggleTransferCenter={toggleTransferCenter}
         />
+        <UpdateBanner />
         <AccountEmptyState onAdd={() => store.setAccountDialogOpen(true)} />
         <StatusBar
           activeTaskCount={activeCount}
@@ -223,6 +225,8 @@ function AppContent(): React.JSX.Element {
         activeTaskCount={activeCount}
         onToggleTransferCenter={toggleTransferCenter}
       />
+
+      <UpdateBanner />
 
       <div className="flex flex-1 overflow-hidden">
         <AccountList

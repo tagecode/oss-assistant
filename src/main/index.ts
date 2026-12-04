@@ -12,6 +12,7 @@ import { E2eMockProvider, isE2eMockMode } from './providers/e2e-mock-provider'
 import { registerIpcHandlers } from './ipc/register-ipc'
 
 let servicesInitialized = false
+let updateService: UpdateService | null = null
 
 function initServices(): void {
   if (servicesInitialized) return
@@ -33,10 +34,9 @@ function initServices(): void {
     : undefined
   const storageService = new StorageService(accountService, mockProviders)
   const transferService = new TransferService(accountService, settingsService, mockProviders)
-  const updateService = new UpdateService(settingsService, diagnosticService)
+  updateService = new UpdateService(settingsService, diagnosticService)
 
   diagnosticService.pruneLogs(settingsService.get().logRetentionDays)
-  updateService.checkOnStartup()
 
   registerIpcHandlers(
     accountService,
@@ -59,6 +59,17 @@ app.whenReady().then(() => {
   })
 
   createMainWindow()
+
+  if (updateService) {
+    updateService.subscribe((status) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed()) {
+          window.webContents.send('update:status', status)
+        }
+      }
+    })
+    updateService.checkOnStartup()
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

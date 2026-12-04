@@ -12,7 +12,7 @@
 - macOS: `oss-assistant-v{version}-mac-{arch}.dmg`
 - Linux: `oss-assistant-v{version}-linux-{arch}.AppImage`
 
-> 发布包未做代码签名和 Apple 公证。macOS 首次打开需要在「系统设置 → 隐私与安全性」中点击「仍要打开」；Windows 可能触发 SmartScreen「更多信息 → 仍要运行」。macOS 自动更新也可能失败，需手动下载安装包。详见 [未签名构建说明](UNSIGNED_BUILD.md)。
+> 发布包未做代码签名和 Apple 公证。macOS 首次打开需要在「系统设置 → 隐私与安全性」中点击「仍要打开」；Windows 可能触发 SmartScreen「更多信息 → 仍要运行」。应用不会静默更新，需按提示从 Releases 手动下载安装包。详见 [未签名构建说明](UNSIGNED_BUILD.md)。
 
 ### 2. 添加云账户
 
@@ -94,7 +94,8 @@
 - 默认下载路径
 - 上传/下载并发数（1-10）
 - 操作日志保留天数
-- 自动检查更新
+- 启动后自动检查更新
+- 手动点击「检查更新」；发现新版本后按提示前往 GitHub Release 下载
 
 ### 凭据存储（Linux）
 

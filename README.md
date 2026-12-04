@@ -36,7 +36,7 @@
 | macOS   | `oss-assistant-v1.1.2-mac-arm64.dmg`      |
 | Linux   | `oss-assistant-v1.1.2-linux-x64.AppImage` |
 
-> **未签名构建**：本项目发布包没有代码签名和 Apple 公证。macOS 首次打开需在「系统设置 → 隐私与安全性」中允许，Windows 可能触发 SmartScreen 提示；macOS 自动更新也可能因签名校验失败，需要手动下载安装包。详见 [未签名构建说明](docs/UNSIGNED_BUILD.md)。
+> **未签名构建**：本项目发布包没有代码签名和 Apple 公证。macOS 首次打开需在「系统设置 → 隐私与安全性」中允许，Windows 可能触发 SmartScreen 提示；应用不会静默下载或安装更新，需要从 Releases 手动下载安装包。详见 [未签名构建说明](docs/UNSIGNED_BUILD.md)。
 
 详细使用说明见 [用户指南](docs/USER_GUIDE.md)（[English](docs/USER_GUIDE.en.md)）。
 
@@ -136,13 +136,13 @@ oss-assistant/
 
 ## 自动更新
 
-应用通过 [electron-updater](https://www.electron.build/auto-update) 从 GitHub Releases 检测并下载更新：
+应用通过 [electron-updater](https://www.electron.build/auto-update) 从 GitHub Releases 检查新版本：
 
 - 更新源：`https://github.com/tagecode/oss-assistant/releases`
 - 配置见 `electron-builder.yml` 与 `dev-app-update.yml`（`provider: github`）
-- 设置中开启「自动检查更新」后，启动时会查询最新 Release
+- 设置中开启「启动后自动检查更新」后，启动时会查询最新 Release；也可以在设置页手动点击「检查更新」
 
-> macOS 自动更新需要 Release 中包含 `.zip` 安装包及 `latest-mac.yml`；当前 CI 已随构建产物一并上传。未签名构建的自动更新可能失败，此时请手动下载 `.dmg` 覆盖安装，详见 [未签名构建说明](docs/UNSIGNED_BUILD.md)。
+> 发布包没有签名和公证，因此应用**不会静默下载或安装更新**。发现新版本后，界面会提示并提供「前往下载」按钮，跳到对应的 GitHub Release 手动下载安装。macOS 的版本检查依赖 Release 中的 `latest-mac.yml`，当前 CI 已随构建产物一并上传；若检查失败，可直接到 Releases 手动下载。详见 [未签名构建说明](docs/UNSIGNED_BUILD.md)。
 
 ## 发布
 

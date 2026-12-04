@@ -44,6 +44,10 @@ Object.defineProperty(window, 'api', {
     updateSettings: vi.fn().mockResolvedValue(defaultSettings),
     getVersion: vi.fn().mockResolvedValue('1.0.0'),
     getPlatform: vi.fn().mockResolvedValue('win32'),
+    getUpdateStatus: vi.fn().mockResolvedValue({ state: 'idle', currentVersion: '1.0.0' }),
+    checkForUpdates: vi.fn().mockResolvedValue({ state: 'not-available', currentVersion: '1.0.0' }),
+    onUpdateStatus: vi.fn().mockReturnValue(() => {}),
+    openReleasePage: vi.fn().mockResolvedValue(undefined),
     getCredentialStorageStatus: vi
       .fn()
       .mockResolvedValue({ encryptionAvailable: true, fallbackEnabled: false }),

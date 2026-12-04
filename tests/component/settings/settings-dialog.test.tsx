@@ -27,6 +27,9 @@ describe('SettingsDialog', () => {
     window.api.getCredentialStorageStatus = vi
       .fn()
       .mockResolvedValue({ encryptionAvailable: true, fallbackEnabled: false })
+    window.api.checkForUpdates = vi
+      .fn()
+      .mockResolvedValue({ state: 'not-available', currentVersion: '1.0.0' })
   })
 
   it('renders settings sections and version info', async () => {
@@ -79,6 +82,17 @@ describe('SettingsDialog', () => {
       expect(window.api.updateSettings).toHaveBeenCalledWith(
         expect.objectContaining({ allowInsecureCredentialStorage: true })
       )
+    })
+  })
+
+  it('checks for updates manually', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SettingsDialog open onOpenChange={vi.fn()} />)
+
+    await user.click(await screen.findByTestId('settings-check-update'))
+
+    await waitFor(() => {
+      expect(window.api.checkForUpdates).toHaveBeenCalledOnce()
     })
   })
 

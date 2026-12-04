@@ -12,7 +12,7 @@ Download the installer for your platform from the [Releases](https://github.com/
 - macOS: `oss-assistant-v{version}-mac-{arch}.dmg`
 - Linux: `oss-assistant-v{version}-linux-{arch}.AppImage`
 
-> Release packages are not code-signed or notarized. On macOS, click **Open Anyway** in **System Settings → Privacy & Security** on first launch; Windows may show SmartScreen (**More info → Run anyway**). macOS auto-update may also fail, so install the latest package manually if needed. See the [unsigned build notice](UNSIGNED_BUILD.en.md).
+> Release packages are not code-signed or notarized. On macOS, click **Open Anyway** in **System Settings → Privacy & Security** on first launch; Windows may show SmartScreen (**More info → Run anyway**). The app never updates silently, so install the latest package manually from Releases. See the [unsigned build notice](UNSIGNED_BUILD.en.md).
 
 ### 2. Add a cloud account
 
@@ -94,7 +94,8 @@ Open **Settings** from the icon in the top-right corner to configure:
 - Default download path
 - Upload/download concurrency (1–10)
 - Operation log retention (days)
-- Auto-check for updates
+- Check for updates on startup
+- Click “Check now” to check manually; when a new version is found, follow the notice to download it from GitHub Releases
 
 ### Credential storage (Linux)
 

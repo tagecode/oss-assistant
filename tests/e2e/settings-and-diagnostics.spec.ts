@@ -151,6 +151,20 @@ test.describe('设置与诊断', () => {
     await closeApp(app, userDataDir)
   })
 
+  test('开发模式下手动检查更新给出提示', async () => {
+    const { app, window, userDataDir } = await launchApp()
+
+    await window.getByTestId(testId.headerSettings).click()
+    await expect(window.getByTestId(testId.settingsDialog)).toBeVisible()
+    await window.getByTestId(testId.settingsCheckUpdate).click()
+
+    await expect(
+      window.getByText(/开发模式下不检查更新|Update checks are disabled in development mode/)
+    ).toBeVisible()
+
+    await closeApp(app, userDataDir)
+  })
+
   test('设置保存后重启应用仍生效', async () => {
     const { app, window, userDataDir } = await launchApp()
 

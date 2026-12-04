@@ -36,7 +36,7 @@ Get installers for your platform from [Releases](https://github.com/tagecode/oss
 | macOS    | `oss-assistant-v1.1.2-mac-arm64.dmg`      |
 | Linux    | `oss-assistant-v1.1.2-linux-x64.AppImage` |
 
-> **Unsigned builds**: Release packages are not code-signed or notarized. On macOS, allow the app in **System Settings → Privacy & Security** on first launch; Windows may show a SmartScreen warning. macOS auto-update may also fail signature validation, in which case download and install the `.dmg` manually. See the [unsigned build notice](docs/UNSIGNED_BUILD.en.md).
+> **Unsigned builds**: Release packages are not code-signed or notarized. On macOS, allow the app in **System Settings → Privacy & Security** on first launch; Windows may show a SmartScreen warning. The app never downloads or installs updates silently, so download and install the new package manually from Releases. See the [unsigned build notice](docs/UNSIGNED_BUILD.en.md).
 
 For detailed usage, see the [User Guide](docs/USER_GUIDE.en.md).
 
@@ -136,13 +136,13 @@ oss-assistant/
 
 ## Auto-update
 
-The app uses [electron-updater](https://www.electron.build/auto-update) to check and download updates from GitHub Releases:
+The app uses [electron-updater](https://www.electron.build/auto-update) to check GitHub Releases for new versions:
 
 - Update feed: `https://github.com/tagecode/oss-assistant/releases`
 - Config: `electron-builder.yml` and `dev-app-update.yml` (`provider: github`)
-- With “Auto-check for updates” enabled in Settings, the app checks for new releases on startup
+- With “Check for updates on startup” enabled, the app checks for new releases at launch; you can also click “Check now” in Settings
 
-> macOS auto-update requires `.zip` packages and `latest-mac.yml` on the Release; CI uploads these with each build. Auto-update may fail for unsigned builds; install the `.dmg` manually in that case. See the [unsigned build notice](docs/UNSIGNED_BUILD.en.md).
+> Release packages are not signed or notarized, so the app **never downloads or installs updates silently**. When a new version is found, it shows a notice with a “Download” button that opens the matching GitHub Release for a manual download. Version checks on macOS rely on `latest-mac.yml`, which CI uploads with each build. If a check fails, download the package from Releases manually. See the [unsigned build notice](docs/UNSIGNED_BUILD.en.md).
 
 ## Release
 

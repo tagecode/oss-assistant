@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +21,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps): Rea
   const queryClient = useQueryClient()
   const [version, setVersion] = useState('')
   const [platform, setPlatform] = useState('')
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
 
   const { data: settings, isLoading } = useQuery({
     queryKey: ['settings'],
@@ -41,6 +43,33 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps): Rea
   })
 
   const form = settings
+
+  const handleCheckUpdate = async (): Promise<void> => {
+    setCheckingUpdate(true)
+    try {
+      const status = await window.api.checkForUpdates()
+      if (status.state === 'available') {
+        toast.success(tr('updateAvailable', { version: status.version }), {
+          action: {
+            label: tr('downloadUpdate'),
+            onClick: () => {
+              void window.api.openReleasePage(status.version).catch(() => undefined)
+            }
+          }
+        })
+      } else if (status.state === 'not-available') {
+        toast.success(tr('updateNotAvailable'))
+      } else if (status.state === 'unsupported') {
+        toast.info(tr('updateUnsupported'))
+      } else if (status.state === 'error') {
+        toast.error(tr('updateCheckFailed'))
+      }
+    } catch {
+      toast.error(tr('updateCheckFailed'))
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
 
   useEffect(() => {
     if (open) {
@@ -216,6 +245,19 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps): Rea
               onCheckedChange={(checked) => mutation.mutate({ autoCheckUpdate: checked })}
             />
           </section>
+
+          <div className="flex justify-end">
+            <Button
+              size="sm"
+              variant="outline"
+              data-testid="settings-check-update"
+              disabled={checkingUpdate}
+              onClick={() => void handleCheckUpdate()}
+            >
+              {checkingUpdate && <Loader2 className="size-4 animate-spin" />}
+              {checkingUpdate ? tr('checkingForUpdates') : tr('checkForUpdates')}
+            </Button>
+          </div>
 
           <Separator />
 

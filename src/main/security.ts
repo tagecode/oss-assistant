@@ -3,6 +3,10 @@ import type { WebPreferences } from 'electron'
 export const ALLOWED_IPC_CHANNELS = [
   'app:getVersion',
   'app:getPlatform',
+  'app:openReleasePage',
+  'update:getStatus',
+  'update:check',
+  'update:status',
   'window:minimize',
   'window:toggleMaximize',
   'window:close',
