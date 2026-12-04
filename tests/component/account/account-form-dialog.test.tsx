@@ -336,4 +336,23 @@ describe('AccountFormDialog', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
+
+  it('changes provider through the searchable picker and resets the region', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.click(screen.getByTestId('provider-picker'))
+    await user.type(await screen.findByTestId('provider-search'), '腾讯')
+    await user.click(screen.getByTestId('provider-option-tencent-cos'))
+
+    expect(screen.getByTestId('provider-picker')).toHaveTextContent('腾讯云 COS')
+    expect(screen.getByLabelText(/^区域/)).toHaveTextContent('华南-广州')
+  })
+
+  it('locks the provider selector when editing an account', () => {
+    renderDialog({ account: existingAccount })
+
+    expect(screen.getByTestId('provider-picker')).toBeDisabled()
+    expect(screen.getByText(/服务商创建后不可更改/)).toBeInTheDocument()
+  })
 })

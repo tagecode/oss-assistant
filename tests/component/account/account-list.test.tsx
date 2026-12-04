@@ -49,6 +49,42 @@ describe('AccountList', () => {
     expect(screen.getByText(/连接失败/)).toBeInTheDocument()
   })
 
+  it('filters accounts by name or provider once the list is long', async () => {
+    const user = userEvent.setup()
+    const manyAccounts: AccountPublic[] = [
+      ...accounts,
+      {
+        ...accounts[0]!,
+        id: 'acc-3',
+        name: '腾讯云生产',
+        provider: 'tencent-cos',
+        region: 'ap-guangzhou'
+      },
+      {
+        ...accounts[0]!,
+        id: 'acc-4',
+        name: 'MinIO 本地',
+        provider: 's3-compatible',
+        region: 'us-east-1'
+      }
+    ]
+    renderWithProviders(
+      <AccountList
+        accounts={manyAccounts}
+        selectedId="acc-1"
+        onSelect={vi.fn()}
+        onAdd={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+
+    await user.type(screen.getByTestId('account-search'), '腾讯')
+    expect(screen.getByText('腾讯云生产')).toBeInTheDocument()
+    expect(screen.queryByText('七牛云生产')).not.toBeInTheDocument()
+    expect(screen.getByTestId('account-count')).toHaveTextContent('1/4')
+  })
+
   it('calls onEdit and onDelete from account menu', async () => {
     const user = userEvent.setup()
     const onEdit = vi.fn()

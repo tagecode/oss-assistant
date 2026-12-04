@@ -16,10 +16,13 @@ export interface ProviderField {
  * 服务商元数据。这里是账户表单、帮助页、校验和主进程注册表的唯一来源；
  * 新增服务商时优先补 descriptor，而不是在各个组件里再写一份分支。
  */
+export type ProviderCategory = 'china' | 'global' | 'generic'
+
 export interface ProviderDescriptor {
   id: StorageProvider
   labelKey: string
   guideFieldsKey: string
+  category: ProviderCategory
   regions: ProviderRegion[]
   defaultRegion: string
   endpoint: ProviderField
@@ -183,8 +186,22 @@ const AWS_REGIONS: ProviderRegion[] = [
   { value: 'ca-central-1', label: { zh: '加拿大-中部', en: 'Canada (Central)' } }
 ]
 
+/**
+ * 解析内置 S3 兼容厂商的端点；显式 endpoint 由账户配置提供，不在此处理。
+ * 主进程与渲染层共用，避免端点拼接规则出现两份。
+ */
+export function resolveS3Endpoint(
+  descriptor: ProviderDescriptor,
+  region?: string
+): string | undefined {
+  if (descriptor.s3Endpoint) return descriptor.s3Endpoint
+  if (!descriptor.s3EndpointPattern || !region) return undefined
+  return descriptor.s3EndpointPattern.replace('{region}', region)
+}
+
 export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
   qiniu: {
+    category: 'china',
     id: 'qiniu',
     labelKey: 'providerQiniu',
     guideFieldsKey: 'guideQiniuFields',
@@ -196,6 +213,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3Compatible: false
   },
   'aliyun-oss': {
+    category: 'china',
     id: 'aliyun-oss',
     labelKey: 'providerAliyun',
     guideFieldsKey: 'guideAliyunFields',
@@ -207,6 +225,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3Compatible: false
   },
   'tencent-cos': {
+    category: 'china',
     id: 'tencent-cos',
     labelKey: 'providerTencentCos',
     guideFieldsKey: 'guideTencentFields',
@@ -218,6 +237,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3Compatible: false
   },
   'huawei-obs': {
+    category: 'china',
     id: 'huawei-obs',
     labelKey: 'providerHuaweiObs',
     guideFieldsKey: 'guideHuaweiFields',
@@ -230,6 +250,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://obs.{region}.myhuaweicloud.com'
   },
   'baidu-bos': {
+    category: 'china',
     id: 'baidu-bos',
     labelKey: 'providerBaiduBos',
     guideFieldsKey: 'guideBaiduFields',
@@ -242,6 +263,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://s3.{region}.bcebos.com'
   },
   'volcengine-tos': {
+    category: 'china',
     id: 'volcengine-tos',
     labelKey: 'providerVolcengineTos',
     guideFieldsKey: 'guideVolcengineFields',
@@ -254,6 +276,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://tos-s3-{region}.volces.com'
   },
   'kingsoft-ks3': {
+    category: 'china',
     id: 'kingsoft-ks3',
     labelKey: 'providerKingsoftKs3',
     guideFieldsKey: 'guideKingsoftFields',
@@ -266,6 +289,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://ks3-{region}.ksyuncs.com'
   },
   'netease-nos': {
+    category: 'china',
     id: 'netease-nos',
     labelKey: 'providerNeteaseNos',
     guideFieldsKey: 'guideNeteaseFields',
@@ -278,6 +302,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://nos-{region}.126.net'
   },
   'upyun-uss': {
+    category: 'china',
     id: 'upyun-uss',
     labelKey: 'providerUpyunUss',
     guideFieldsKey: 'guideUpyunFields',
@@ -291,6 +316,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3ForcePathStyle: true
   },
   'ecloud-eos': {
+    category: 'china',
     id: 'ecloud-eos',
     labelKey: 'providerEcloudEos',
     guideFieldsKey: 'guideEcloudFields',
@@ -303,6 +329,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://eos-{region}.cmecloud.cn'
   },
   'jdcloud-oss': {
+    category: 'china',
     id: 'jdcloud-oss',
     labelKey: 'providerJdcloudOss',
     guideFieldsKey: 'guideJdcloudFields',
@@ -316,6 +343,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3ForcePathStyle: true
   },
   'ucloud-us3': {
+    category: 'china',
     id: 'ucloud-us3',
     labelKey: 'providerUcloudUs3',
     guideFieldsKey: 'guideUcloudFields',
@@ -328,6 +356,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3EndpointPattern: 'https://s3-{region}.ufileos.com'
   },
   'aws-s3': {
+    category: 'global',
     id: 'aws-s3',
     labelKey: 'providerAwsS3',
     guideFieldsKey: 'guideAwsFields',
@@ -339,6 +368,7 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     s3Compatible: true
   },
   's3-compatible': {
+    category: 'generic',
     id: 's3-compatible',
     labelKey: 'providerS3Compatible',
     guideFieldsKey: 'guideS3Fields',

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Download, Loader2 } from 'lucide-react'
+import { Download, Loader2, Search } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useI18n } from '@/hooks/use-i18n'
 import { providerLabel, type MessageKey } from '@/lib/i18n'
@@ -16,6 +17,7 @@ interface HelpDialogProps {
 export function HelpDialog({ open, onOpenChange }: HelpDialogProps): React.JSX.Element {
   const { tr, locale } = useI18n()
   const [exporting, setExporting] = useState(false)
+  const [guideQuery, setGuideQuery] = useState('')
 
   const errorGuides = useMemo(
     () =>
@@ -52,6 +54,16 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps): React.JSX.E
       })),
     []
   )
+
+  const filteredProviderGuides = useMemo(() => {
+    const term = guideQuery.trim().toLocaleLowerCase()
+    if (!term) return providerGuides
+    return providerGuides.filter((guide) => {
+      const label = providerLabel(locale, guide.provider)
+      const fields = tr(guide.fieldsKey)
+      return `${label} ${fields} ${guide.provider}`.toLocaleLowerCase().includes(term)
+    })
+  }, [guideQuery, locale, providerGuides, tr])
 
   const handleExport = async (): Promise<void> => {
     setExporting(true)
@@ -91,9 +103,30 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps): React.JSX.E
           </section>
 
           <section>
-            <h3 className="mb-2 text-sm font-semibold">{tr('providerGuides')}</h3>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">{tr('providerGuides')}</h3>
+              <span className="text-[11px] text-muted-foreground">
+                {filteredProviderGuides.length}/{providerGuides.length}
+              </span>
+            </div>
+            <div className="relative mb-2">
+              <Search className="pointer-events-none absolute start-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={guideQuery}
+                onChange={(event) => setGuideQuery(event.target.value)}
+                placeholder={tr('searchProviderGuides')}
+                aria-label={tr('searchProviderGuides')}
+                className="h-8 ps-7 text-xs"
+                data-testid="provider-guide-search"
+              />
+            </div>
             <div className="flex flex-col gap-2 text-sm">
-              {providerGuides.map((guide) => (
+              {filteredProviderGuides.length === 0 && (
+                <p className="py-3 text-center text-xs text-muted-foreground">
+                  {tr('noProviderGuides')}
+                </p>
+              )}
+              {filteredProviderGuides.map((guide) => (
                 <div key={guide.provider} className="rounded border p-2">
                   <p className="font-medium">{providerLabel(locale, guide.provider)}</p>
                   <p className="text-xs text-muted-foreground">

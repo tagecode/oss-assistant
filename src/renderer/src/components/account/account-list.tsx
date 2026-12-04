@@ -1,5 +1,7 @@
-import { MoreHorizontal, Pencil, Plus, Server, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { MoreHorizontal, Pencil, Plus, Search, Server, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   DropdownMenu,
@@ -11,6 +13,7 @@ import {
 import { useI18n } from '@/hooks/use-i18n'
 import { providerLabel } from '@/lib/i18n'
 import { cn, formatDate } from '@/lib/utils'
+import { ProviderMark } from './provider-mark'
 import type { AccountPublic } from '../../../../shared/types/storage'
 
 interface AccountListProps {
@@ -41,6 +44,18 @@ export function AccountList({
   onDelete
 }: AccountListProps): React.JSX.Element {
   const { tr, locale } = useI18n()
+  const [query, setQuery] = useState('')
+
+  const filteredAccounts = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase()
+    if (!term) return accounts
+    return accounts.filter((account) =>
+      [account.name, providerLabel(locale, account.provider), account.region ?? '']
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(term)
+    )
+  }, [accounts, locale, query])
 
   const statusLabel = (status?: string): string => {
     if (status === 'connected') return tr('connected')
@@ -49,9 +64,14 @@ export function AccountList({
   }
 
   return (
-    <div className="flex h-full w-[200px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
-      <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-xs font-medium text-muted-foreground">{tr('accounts')}</span>
+    <div className="flex h-full w-[224px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+      <div className="flex items-center justify-between gap-2 px-3 py-2">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          {tr('accounts')}
+          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px]" data-testid="account-count">
+            {filteredAccounts.length}/{accounts.length}
+          </span>
+        </span>
         <Button
           variant="ghost"
           size="icon"
@@ -63,9 +83,29 @@ export function AccountList({
           <Plus className="size-4" />
         </Button>
       </div>
+      {accounts.length > 3 && (
+        <div className="px-3 pb-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute start-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={tr('searchAccounts')}
+              aria-label={tr('searchAccounts')}
+              className="h-7 ps-7 text-xs"
+              data-testid="account-search"
+            />
+          </div>
+        </div>
+      )}
       <ScrollArea className="flex-1">
         <div className="flex flex-col gap-0.5 px-2 pb-2">
-          {accounts.map((account) => (
+          {filteredAccounts.length === 0 && (
+            <p className="px-2 py-6 text-center text-xs text-muted-foreground">
+              {tr('noMatchingAccounts')}
+            </p>
+          )}
+          {filteredAccounts.map((account) => (
             <div
               key={account.id}
               data-testid="account-row"
@@ -80,9 +120,15 @@ export function AccountList({
               <button
                 type="button"
                 onClick={() => onSelect(account.id)}
+                title={account.name}
                 className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-2 pr-10 text-left text-sm cursor-pointer"
               >
-                <StatusDot status={account.lastConnectionStatus} />
+                <span className="relative shrink-0">
+                  <ProviderMark provider={account.provider} />
+                  <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-sidebar p-0.5">
+                    <StatusDot status={account.lastConnectionStatus} />
+                  </span>
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{account.name}</div>
                   <div className="truncate text-xs text-muted-foreground">
@@ -103,7 +149,7 @@ export function AccountList({
                       'absolute right-2 top-1/2 z-10 size-8 shrink-0 -translate-y-1/2',
                       'text-muted-foreground opacity-0 transition-opacity',
                       'hover:bg-sidebar-accent hover:text-foreground',
-                      'group-hover:opacity-100 data-[state=open]:opacity-100',
+                      'group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100',
                       'data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground'
                     )}
                     aria-label={tr('accountActions', { name: account.name })}

@@ -17,10 +17,10 @@ Download the installer for your platform from the [Releases](https://github.com/
 ### 2. Add a cloud account
 
 1. After launching the app, click **Add account**
-2. Enter the account name, provider, Access Key ID, and Secret Key (use **Show** to temporarily reveal what you type)
+2. Enter the account name, provider, Access Key ID, and Secret Key (use **Show** to temporarily reveal what you type). The provider list is searchable and grouped into China, global, and generic S3; after selection it shows the protocol, region count, and endpoint preview
 3. Fill in the region or endpoint as required by your provider
 4. Click **Test connection** to verify the credentials
-5. Click **Save**
+5. Click **Save**. The provider of an existing account cannot be changed; create a new account to switch providers
 
 Supported providers:
 

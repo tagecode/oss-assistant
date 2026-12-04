@@ -23,11 +23,11 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Switch } from '@/components/ui/switch'
 import { useI18n } from '@/hooks/use-i18n'
-import type { MessageKey } from '@/lib/i18n'
 import { validateAccountForm } from '@/lib/account-form-validation'
 import { getDefaultRegion, getRegionLabel, getRegionOptions } from '@/lib/provider-regions'
 import { cn } from '@/lib/utils'
-import { getProviderDescriptor, PROVIDER_LIST } from '../../../../shared/providers'
+import { getProviderDescriptor } from '../../../../shared/providers'
+import { ProviderPicker, ProviderSummary } from './provider-picker'
 import {
   STORAGE_PROVIDER_IDS,
   type AccountInput,
@@ -136,6 +136,10 @@ function AccountFormBody({
   const handleProviderChange = (value: FormData['provider']): void => {
     form.setValue('provider', value)
     form.setValue('region', getDefaultRegion(value))
+    form.setValue('endpoint', '')
+    form.setValue('bucketDomain', '')
+    form.setValue('pathStyleAccess', undefined)
+    setTestResult(null)
   }
 
   useEffect(() => {
@@ -208,9 +212,6 @@ function AccountFormBody({
     }
   }
 
-  const providerOptions: { value: FormData['provider']; labelKey: MessageKey }[] =
-    PROVIDER_LIST.map((item) => ({ value: item.id, labelKey: item.labelKey as MessageKey }))
-
   return (
     <>
       <div className="flex flex-col gap-4">
@@ -224,18 +225,13 @@ function AccountFormBody({
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="provider">{tr('provider')}</Label>
-          <Select value={provider} onValueChange={handleProviderChange}>
-            <SelectTrigger id="provider">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {providerOptions.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {tr(opt.labelKey)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ProviderPicker
+            value={provider}
+            disabled={Boolean(account)}
+            onChange={handleProviderChange}
+          />
+          {account && <p className="text-xs text-muted-foreground">{tr('providerLockedHint')}</p>}
+          <ProviderSummary provider={provider} region={region} />
         </div>
 
         <div className="flex flex-col gap-1.5">
