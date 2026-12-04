@@ -5,7 +5,7 @@
 
 [中文 README](README.md)
 
-A cross-platform desktop app for object storage management. Manage accounts, buckets, and files for Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS, AWS S3, and S3-compatible services in one place—with upload, download, delete, and transfer progress tracking.
+A cross-platform desktop app for object storage management. Manage accounts, buckets, and files for Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS, JD Cloud OSS, UCloud US3, AWS S3, and S3-compatible services in one place—with upload, download, delete, and transfer progress tracking.
 
 ## Features
 

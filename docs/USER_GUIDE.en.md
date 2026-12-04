@@ -36,6 +36,8 @@ Supported providers:
 | NetEase Cloud NOS       | Access Key, Secret Key, region (S3-compatible API)                            |
 | Upyun USS               | S3 AccessKey, S3 SecretKey (routed by Upyun; no region or endpoint)           |
 | China Mobile Ecloud EOS | Access Key, Secret Key, region (S3-compatible API)                            |
+| JD Cloud OSS            | Access Key, Secret Key, region (S3-compatible API)                            |
+| UCloud US3              | Access Key, Secret Key, region (S3-compatible API)                            |
 | AWS S3                  | Access Key ID, Secret, region                                                 |
 | S3-compatible           | Access Key, Secret, endpoint, region; enable path-style for MinIO and similar |
 

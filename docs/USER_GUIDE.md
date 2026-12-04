@@ -36,6 +36,8 @@
 | 网易云 NOS   | Access Key、Secret Key、区域（走 S3 兼容接口）                |
 | 又拍云 USS   | S3 AccessKey、S3 SecretKey（由又拍云自动路由，无需区域）      |
 | 移动云 EOS   | Access Key、Secret Key、区域（走 S3 兼容接口）                |
+| 京东云 OSS   | Access Key、Secret Key、区域（走 S3 兼容接口）                |
+| UCloud US3   | Access Key、Secret Key、区域（走 S3 兼容接口）                |
 | AWS S3       | Access Key ID、Secret、区域                                   |
 | 兼容 S3      | Access Key、Secret、Endpoint、区域；MinIO 等可开启 Path-style |
 

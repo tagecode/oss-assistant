@@ -136,14 +136,29 @@ describe('S3Provider', () => {
       provider: 'upyun-uss',
       region: 'us-east-1'
     })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'jdcloud-oss',
+      region: 'cn-north-1'
+    })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'ucloud-us3',
+      region: 'cn-bj'
+    })
 
     expect(clientConfigs.map((config) => config.endpoint)).toEqual([
       'https://ks3-cn-hk-1.ksyuncs.com',
       'https://nos-southchina1.126.net',
       'https://eos-beijing-1.cmecloud.cn',
-      'https://s3.api.upyun.com'
+      'https://s3.api.upyun.com',
+      'https://s3.cn-north-1.jdcloud-oss.com',
+      'https://s3-cn-bj.ufileos.com'
     ])
     expect(clientConfigs[3]?.forcePathStyle).toBe(true)
+    expect(clientConfigs[4]?.forcePathStyle).toBe(true)
   })
 
   it('uses HeadBucket region before listing objects for AWS S3', async () => {

@@ -44,6 +44,14 @@ describe('provider catalog', () => {
     expect(getProviderDescriptor('netease-nos').bucketDomain.visible).toBe(false)
     expect(getProviderDescriptor('upyun-uss').pathStyleAccess.visible).toBe(false)
     expect(getProviderDescriptor('ecloud-eos').pathStyleAccess.visible).toBe(false)
+    expect(getProviderDescriptor('jdcloud-oss').s3EndpointPattern).toBe(
+      'https://s3.{region}.jdcloud-oss.com'
+    )
+    expect(getProviderDescriptor('jdcloud-oss').s3ForcePathStyle).toBe(true)
+    expect(getProviderDescriptor('ucloud-us3').defaultRegion).toBe('cn-bj')
+    expect(getProviderDescriptor('ucloud-us3').s3EndpointPattern).toBe(
+      'https://s3-{region}.ufileos.com'
+    )
     expect(getProviderDescriptor('huawei-obs').endpoint.visible).toBe(false)
     expect(getProviderDescriptor('baidu-bos').bucketDomain.visible).toBe(false)
     expect(getProviderDescriptor('volcengine-tos').pathStyleAccess.visible).toBe(false)

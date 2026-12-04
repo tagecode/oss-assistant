@@ -2,7 +2,7 @@
 
 [中文](PROVIDER_EXTENSION.md)
 
-OSS Assistant ships with Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, AWS S3, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS and S3-compatible storage. This document explains how to add a built-in provider and the current limits of third-party runtime plugins.
+OSS Assistant ships with Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, AWS S3, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS, JD Cloud OSS, UCloud US3 and S3-compatible storage. This document explains how to add a built-in provider and the current limits of third-party runtime plugins.
 
 ## Architecture
 

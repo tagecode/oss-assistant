@@ -150,6 +150,24 @@ const ECLOUD_EOS_REGIONS: ProviderRegion[] = [
   { value: 'hunan-1', label: { zh: '华中-长沙', en: 'Central China - Changsha' } }
 ]
 
+const JDCLOUD_OSS_REGIONS: ProviderRegion[] = [
+  { value: 'cn-north-1', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'cn-south-1', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'cn-east-2', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'cn-east-1', label: { zh: '华东-宿迁', en: 'East China - Suqian' } }
+]
+
+const UCLOUD_US3_REGIONS: ProviderRegion[] = [
+  { value: 'cn-bj', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'cn-wlcb', label: { zh: '华北-乌兰察布', en: 'North China - Ulanqab' } },
+  { value: 'cn-sh2', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'cn-gd', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'hk', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'us-ca', label: { zh: '美国-洛杉矶', en: 'US - Los Angeles' } },
+  { value: 'sg', label: { zh: '新加坡', en: 'Singapore' } },
+  { value: 'tw-tp', label: { zh: '中国台北', en: 'Taipei' } }
+]
+
 const AWS_REGIONS: ProviderRegion[] = [
   { value: 'us-east-1', label: { zh: '美国东部-弗吉尼亚', en: 'US East (N. Virginia)' } },
   { value: 'us-east-2', label: { zh: '美国东部-俄亥俄', en: 'US East (Ohio)' } },
@@ -283,6 +301,31 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     pathStyleAccess: { visible: false, required: false },
     s3Compatible: true,
     s3EndpointPattern: 'https://eos-{region}.cmecloud.cn'
+  },
+  'jdcloud-oss': {
+    id: 'jdcloud-oss',
+    labelKey: 'providerJdcloudOss',
+    guideFieldsKey: 'guideJdcloudFields',
+    regions: JDCLOUD_OSS_REGIONS,
+    defaultRegion: 'cn-north-1',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://s3.{region}.jdcloud-oss.com',
+    s3ForcePathStyle: true
+  },
+  'ucloud-us3': {
+    id: 'ucloud-us3',
+    labelKey: 'providerUcloudUs3',
+    guideFieldsKey: 'guideUcloudFields',
+    regions: UCLOUD_US3_REGIONS,
+    defaultRegion: 'cn-bj',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://s3-{region}.ufileos.com'
   },
   'aws-s3': {
     id: 'aws-s3',

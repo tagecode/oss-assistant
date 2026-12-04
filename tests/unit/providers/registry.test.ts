@@ -21,6 +21,8 @@ describe('provider registry', () => {
     expect(registry['netease-nos']).toBeInstanceOf(S3Provider)
     expect(registry['upyun-uss']).toBeInstanceOf(S3Provider)
     expect(registry['ecloud-eos']).toBeInstanceOf(S3Provider)
+    expect(registry['jdcloud-oss']).toBeInstanceOf(S3Provider)
+    expect(registry['ucloud-us3']).toBeInstanceOf(S3Provider)
     expect(registry['aws-s3']).toBeInstanceOf(S3Provider)
     expect(registry['s3-compatible']).toBeInstanceOf(S3Provider)
   })

@@ -9,6 +9,8 @@ export const STORAGE_PROVIDER_IDS = [
   'netease-nos',
   'upyun-uss',
   'ecloud-eos',
+  'jdcloud-oss',
+  'ucloud-us3',
   'aws-s3',
   's3-compatible'
 ] as const

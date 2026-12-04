@@ -23,6 +23,8 @@ const PROVIDER_FACTORIES: Record<StorageProvider, ProviderFactory> = {
   'netease-nos': () => new S3Provider(),
   'upyun-uss': () => new S3Provider(),
   'ecloud-eos': () => new S3Provider(),
+  'jdcloud-oss': () => new S3Provider(),
+  'ucloud-us3': () => new S3Provider(),
   'aws-s3': () => new S3Provider(),
   's3-compatible': () => new S3Provider()
 }
