@@ -58,6 +58,34 @@ Object.defineProperty(window, 'api', {
     createUpload: vi.fn().mockResolvedValue([]),
     selectFiles: vi.fn().mockResolvedValue([]),
     selectDirectory: vi.fn().mockResolvedValue('/tmp/downloads'),
-    getPathForFile: vi.fn().mockReturnValue('/tmp/file.txt')
+    getPathForFile: vi.fn().mockReturnValue('/tmp/file.txt'),
+    listAccounts: vi.fn().mockResolvedValue([]),
+    createAccount: vi.fn().mockResolvedValue({}),
+    updateAccount: vi.fn().mockResolvedValue({}),
+    deleteAccount: vi.fn().mockResolvedValue(undefined),
+    testConnection: vi.fn().mockResolvedValue(undefined),
+    listBuckets: vi.fn().mockResolvedValue([]),
+    listObjects: vi.fn().mockResolvedValue({ objects: [], hasMore: false }),
+    listTransfers: vi.fn().mockResolvedValue([]),
+    cancelTransfer: vi.fn().mockResolvedValue(undefined),
+    retryTransfer: vi.fn().mockResolvedValue(undefined),
+    clearCompletedTransfers: vi.fn().mockResolvedValue(undefined),
+    onTransferUpdate: vi.fn().mockReturnValue(() => {})
   }
 })
+
+if (typeof window.matchMedia !== 'function') {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }))
+  })
+}
