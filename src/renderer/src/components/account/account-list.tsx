@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/hooks/use-i18n'
 import { providerLabel } from '@/lib/i18n'
-import { cn, formatDate } from '@/lib/utils'
+import { cn, formatCompactDateTime } from '@/lib/utils'
 import { ProviderMark } from './provider-mark'
 import type { AccountPublic } from '../../../../shared/types/storage'
 
@@ -64,7 +64,7 @@ export function AccountList({
   }
 
   return (
-    <div className="flex h-full w-[224px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+    <div className="flex h-full w-[240px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           {tr('accounts')}
@@ -111,9 +111,9 @@ export function AccountList({
               data-testid="account-row"
               data-account-name={account.name}
               className={cn(
-                'group relative flex w-full items-center rounded-md transition-colors',
+                'group relative flex w-full items-center border-l-[3px] border-transparent transition-colors',
                 selectedId === account.id
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-primary'
+                  ? 'border-primary bg-sidebar-accent text-sidebar-accent-foreground'
                   : 'hover:bg-sidebar-accent/50'
               )}
             >
@@ -121,7 +121,7 @@ export function AccountList({
                 type="button"
                 onClick={() => onSelect(account.id)}
                 title={account.name}
-                className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-2 pr-10 text-left text-sm cursor-pointer"
+                className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-2 pr-12 text-left text-sm cursor-pointer"
               >
                 <span className="relative shrink-0">
                   <ProviderMark provider={account.provider} />
@@ -136,7 +136,9 @@ export function AccountList({
                   </div>
                   <div className="truncate text-xs text-muted-foreground/80">
                     {statusLabel(account.lastConnectionStatus)}
-                    {account.updatedAt ? ` · ${formatDate(account.updatedAt, locale)}` : ''}
+                    {account.updatedAt
+                      ? ` · ${formatCompactDateTime(account.updatedAt, locale)}`
+                      : ''}
                   </div>
                 </div>
               </button>
@@ -146,7 +148,7 @@ export function AccountList({
                     variant="ghost"
                     size="icon"
                     className={cn(
-                      'absolute right-2 top-1/2 z-10 size-8 shrink-0 -translate-y-1/2',
+                      'absolute right-4 top-1/2 z-10 size-9 shrink-0 -translate-y-1/2',
                       'text-muted-foreground opacity-0 transition-opacity',
                       'hover:bg-sidebar-accent hover:text-foreground',
                       'group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100',

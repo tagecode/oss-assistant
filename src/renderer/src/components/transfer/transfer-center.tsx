@@ -157,7 +157,7 @@ export function TransferCenter({
           {TABS.map((tab) => (
             <TabsContent key={tab} value={tab}>
               <ScrollArea className="h-[calc(100vh-180px)]">
-                <div className="flex flex-col gap-3 pr-4">
+                <div className="flex w-full min-w-0 flex-col gap-3 pr-4">
                   {filterByType(tab === 'all' ? undefined : tab).length === 0 ? (
                     <p className="py-8 text-center text-sm text-muted-foreground">
                       {tr(statusFilter === 'all' ? 'noTasks' : 'noTasksForFilter')}

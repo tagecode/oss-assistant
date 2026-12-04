@@ -39,6 +39,17 @@ describe('provider error mapping', () => {
     expect(error.message).toContain('凭证无效')
   })
 
+  it.each(['ENOENT: no such file or directory, stat /tmp/a.txt', 'no such file or directory'])(
+    'maps local file error %s to a Chinese LOCAL_FILE_ERROR',
+    (message) => {
+      const error = mapError(new Error(message))
+
+      expect(error.code).toBe('LOCAL_FILE_ERROR')
+      expect(error.retryable).toBe(false)
+      expect(error.message).toContain('本地文件不存在')
+    }
+  )
+
   it.each(['NoSuchKey', 'The specified key does not exist', '404 Not Found'])(
     'maps %s to NOT_FOUND',
     (message) => {
@@ -53,7 +64,9 @@ describe('provider error mapping', () => {
   it.each([
     'The bucket you are attempting to access must be addressed using the specified endpoint',
     'PermanentRedirect',
-    'IllegalLocationConstraintException'
+    'IllegalLocationConstraintException',
+    'IncorrectRegion: The bucket region not match with the service region',
+    'incorrect region, please use up-z2.qiniup.com'
   ])('maps %s to REGION_MISMATCH', (message) => {
     const error = mapError(new Error(message))
 

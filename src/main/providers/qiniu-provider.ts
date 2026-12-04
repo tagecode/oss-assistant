@@ -41,11 +41,13 @@ const QINIU_S3_REGION: Record<string, string> = {
 }
 
 export class QiniuProvider implements StorageProvider {
+  private bucketRegions = new Map<string, string>()
+
   private getMac(credentials: ProviderCredentials): qiniu.auth.digest.Mac {
     return new qiniu.auth.digest.Mac(credentials.accessKeyId, credentials.secretKey)
   }
 
-  private getConfig(credentials: ProviderCredentials): qiniu.conf.Config {
+  private getConfig(credentials: ProviderCredentials, region?: string): qiniu.conf.Config {
     const config = new qiniu.conf.Config()
     const regionMap: Record<string, qiniu.conf.Zone> = {
       z0: qiniu.zone.Zone_z0,
@@ -54,8 +56,9 @@ export class QiniuProvider implements StorageProvider {
       na0: qiniu.zone.Zone_na0,
       as0: qiniu.zone.Zone_as0
     }
-    if (credentials.region && regionMap[credentials.region]) {
-      config.zone = regionMap[credentials.region]
+    const effectiveRegion = region ?? credentials.region
+    if (effectiveRegion && regionMap[effectiveRegion]) {
+      config.zone = regionMap[effectiveRegion]
     }
     return config
   }
@@ -85,6 +88,10 @@ export class QiniuProvider implements StorageProvider {
             const info = await bucketManager.getBucketInfo(name)
             if (info.ok()) {
               permission = parseQiniuBucketAccess(info.data?.private)
+              const bucketRegion = info.data?.region ?? info.data?.zone
+              if (bucketRegion) {
+                this.bucketRegions.set(this.bucketRegionKey(credentials, name), bucketRegion)
+              }
             }
           } catch {
             // Keep unknown when bucket info is unavailable.
@@ -106,7 +113,10 @@ export class QiniuProvider implements StorageProvider {
   ): Promise<ListObjectsResult> {
     try {
       const mac = this.getMac(credentials)
-      const bucketManager = new qiniu.rs.BucketManager(mac, this.getConfig(credentials))
+      const bucketManager = new qiniu.rs.BucketManager(
+        mac,
+        await this.getBucketConfig(credentials, bucket)
+      )
       const options = { prefix, limit: 1000, delimiter: '/', marker }
       const response = await bucketManager.listPrefix(bucket, options)
 
@@ -160,9 +170,10 @@ export class QiniuProvider implements StorageProvider {
       const mac = this.getMac(credentials)
       const putPolicy = new qiniu.rs.PutPolicy({ scope: `${bucket}:${key}` })
       const uploadToken = putPolicy.uploadToken(mac)
+      const config = await this.getBucketConfig(credentials, bucket)
 
       if (total > MULTIPART_THRESHOLD_BYTES) {
-        await this.putMultipart(credentials, key, localPath, uploadToken, {
+        await this.putMultipart(config, key, localPath, uploadToken, {
           ...options,
           total,
           startTime,
@@ -170,7 +181,7 @@ export class QiniuProvider implements StorageProvider {
           fileMtimeMs: fileStat.mtimeMs
         })
       } else {
-        await this.putSingle(credentials, key, localPath, uploadToken, {
+        await this.putSingle(config, key, localPath, uploadToken, {
           ...options,
           total,
           startTime
@@ -183,13 +194,13 @@ export class QiniuProvider implements StorageProvider {
 
   /** 小文件走表单上传：单请求更省往返，取消时销毁数据流让请求立即失败。 */
   private async putSingle(
-    credentials: ProviderCredentials,
+    config: qiniu.conf.Config,
     key: string,
     localPath: string,
     uploadToken: string,
     options: UploadOptions & { total: number; startTime: number }
   ): Promise<void> {
-    const formUploader = new qiniu.form_up.FormUploader(this.getConfig(credentials))
+    const formUploader = new qiniu.form_up.FormUploader(config)
     const putExtra = new qiniu.form_up.PutExtra()
     const readStream = createReadStream(localPath)
     let transferred = 0
@@ -222,7 +233,7 @@ export class QiniuProvider implements StorageProvider {
    * 完成的分片；取消时销毁数据流并删除记录，避免留下无法续传的残片。
    */
   private async putMultipart(
-    credentials: ProviderCredentials,
+    config: qiniu.conf.Config,
     key: string,
     localPath: string,
     uploadToken: string,
@@ -289,7 +300,7 @@ export class QiniuProvider implements StorageProvider {
       resumeKey
     )
 
-    const uploader = new qiniu.resume_up.ResumeUploader(this.getConfig(credentials))
+    const uploader = new qiniu.resume_up.ResumeUploader(config)
     const readStream = createReadStream(localPath)
 
     try {
@@ -322,8 +333,48 @@ export class QiniuProvider implements StorageProvider {
     }
   }
 
-  private getS3Region(credentials: ProviderCredentials): string {
-    return QINIU_S3_REGION[credentials.region ?? ''] ?? 'cn-east-1'
+  private bucketRegionKey(credentials: ProviderCredentials, bucket: string): string {
+    return `${credentials.accessKeyId}:${bucket}`
+  }
+
+  private async getBucketConfig(
+    credentials: ProviderCredentials,
+    bucket: string
+  ): Promise<qiniu.conf.Config> {
+    return this.getConfig(credentials, await this.resolveBucketRegion(credentials, bucket))
+  }
+
+  /**
+   * 账户里选择的区域不一定等于 Bucket 的实际区域。七牛的 S3 兼容端点按
+   * Bucket 区域路由，用错区域会返回 IncorrectRegion；优先读 Bucket 信息。
+   */
+  private async resolveBucketRegion(
+    credentials: ProviderCredentials,
+    bucket: string
+  ): Promise<string> {
+    const cached = this.bucketRegions.get(this.bucketRegionKey(credentials, bucket))
+    if (cached) return cached
+
+    try {
+      const bucketManager = new qiniu.rs.BucketManager(
+        this.getMac(credentials),
+        this.getConfig(credentials)
+      )
+      const info = await bucketManager.getBucketInfo(bucket)
+      const bucketRegion = info.ok() ? (info.data?.region ?? info.data?.zone) : undefined
+      if (bucketRegion) {
+        this.bucketRegions.set(this.bucketRegionKey(credentials, bucket), bucketRegion)
+        return bucketRegion
+      }
+    } catch {
+      // Fall back to the account region; the error will be mapped to a clear message.
+    }
+
+    return credentials.region ?? 'z0'
+  }
+
+  private getS3Region(credentials: ProviderCredentials, bucketRegion?: string): string {
+    return QINIU_S3_REGION[bucketRegion ?? credentials.region ?? ''] ?? 'cn-east-1'
   }
 
   /**
@@ -337,7 +388,10 @@ export class QiniuProvider implements StorageProvider {
     localPath: string,
     options: TransferOptions
   ): Promise<void> {
-    const region = this.getS3Region(credentials)
+    const region = this.getS3Region(
+      credentials,
+      await this.resolveBucketRegion(credentials, bucket)
+    )
     const client = new S3Client({
       region,
       endpoint: `https://s3.${region}.qiniucs.com`,
@@ -390,7 +444,10 @@ export class QiniuProvider implements StorageProvider {
 
       try {
         const mac = this.getMac(credentials)
-        const bucketManager = new qiniu.rs.BucketManager(mac, this.getConfig(credentials))
+        const bucketManager = new qiniu.rs.BucketManager(
+          mac,
+          await this.getBucketConfig(credentials, bucket)
+        )
         const deadline = Math.floor(Date.now() / 1000) + 3600
         const privateUrl = bucketManager.privateDownloadUrl(credentials.bucketDomain, key, deadline)
 
@@ -438,7 +495,10 @@ export class QiniuProvider implements StorageProvider {
 
     try {
       const mac = this.getMac(credentials)
-      const bucketManager = new qiniu.rs.BucketManager(mac, this.getConfig(credentials))
+      const bucketManager = new qiniu.rs.BucketManager(
+        mac,
+        await this.getBucketConfig(credentials, bucket)
+      )
       const deleteOps = keys.map((key) => qiniu.rs.deleteOp(bucket, key))
       const response = await bucketManager.batch(deleteOps)
 

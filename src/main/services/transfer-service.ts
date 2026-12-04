@@ -18,6 +18,7 @@ import {
   isRetryableUploadError
 } from '../providers/multipart'
 import { redactSensitiveText } from './redaction-service'
+import { mapError } from '../providers/provider-errors'
 
 interface CreateUploadParams {
   accountId: string
@@ -159,7 +160,7 @@ export class TransferService {
       if (controller.signal.aborted) {
         this.uploadCheckpoints.delete(task.id)
       }
-      const message = error instanceof Error ? redactSensitiveText(error.message) : '任务失败'
+      const message = redactSensitiveText(mapError(error).message)
       this.updateTask(task.id, {
         status: controller.signal.aborted ? 'cancelled' : 'failed',
         errorMessage: controller.signal.aborted ? '任务已取消' : message

@@ -25,6 +25,15 @@ export function formatDuration(seconds: number): string {
   return `${mins}m ${secs}s`
 }
 
+export function formatCompactDateTime(dateStr?: string, locale: Language = 'zh'): string {
+  if (!dateStr) return '-'
+  const tag = locale === 'zh' ? 'zh-CN' : 'en-US'
+  const date = new Date(dateStr)
+  const day = date.toLocaleDateString(tag, { month: '2-digit', day: '2-digit' })
+  const time = date.toLocaleTimeString(tag, { hour: '2-digit', minute: '2-digit' })
+  return `${day} ${time}`
+}
+
 export function formatDate(dateStr?: string, locale: Language = 'zh'): string {
   if (!dateStr) return '-'
   const tag = locale === 'zh' ? 'zh-CN' : 'en-US'

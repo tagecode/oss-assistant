@@ -35,6 +35,13 @@ export function mapError(error: unknown): StorageProviderError {
       retryable: false
     })
   }
+  if (/ENOENT|no such file or directory/i.test(message)) {
+    return new StorageProviderError({
+      code: 'LOCAL_FILE_ERROR',
+      message: '本地文件不存在或无法读取，请检查文件是否已被移动',
+      retryable: false
+    })
+  }
   if (/NoSuchKey|not found|does not exist|404/i.test(message)) {
     return new StorageProviderError({
       code: 'NOT_FOUND',
@@ -43,7 +50,7 @@ export function mapError(error: unknown): StorageProviderError {
     })
   }
   if (
-    /must be addressed using the specified endpoint|PermanentRedirect|IllegalLocationConstraint/i.test(
+    /must be addressed using the specified endpoint|PermanentRedirect|IllegalLocationConstraint|IncorrectRegion|incorrect region|bucket region not match|please use up-/i.test(
       message
     )
   ) {

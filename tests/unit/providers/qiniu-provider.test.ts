@@ -5,6 +5,7 @@ import { join } from 'path'
 import { QiniuProvider } from '../../../src/main/providers/qiniu-provider'
 
 const s3SendMock = vi.hoisted(() => vi.fn())
+const s3ClientConfigs = vi.hoisted(() => [] as Array<{ region?: string }>)
 const listPrefixMock = vi.fn()
 const listBucketMock = vi.fn()
 const getBucketInfoMock = vi.fn()
@@ -18,6 +19,9 @@ const { resumePutStreamMock, recorderGetSyncMock, recorderDeleteSyncMock, putExt
 
 vi.mock('@aws-sdk/client-s3', () => ({
   S3Client: class {
+    constructor(config: { region?: string }) {
+      s3ClientConfigs.push(config)
+    }
     send = s3SendMock
   },
   GetObjectCommand: class {
@@ -209,6 +213,7 @@ describe('QiniuProvider', () => {
       })(),
       ContentLength: 8
     })
+    getBucketInfoMock.mockResolvedValue({ ok: () => true, data: { region: 'z2' } })
 
     const provider = new QiniuProvider()
     const onProgress = vi.fn()
@@ -218,6 +223,7 @@ describe('QiniuProvider', () => {
     expect(onProgress).toHaveBeenLastCalledWith(
       expect.objectContaining({ transferredBytes: 8, progressPercent: 100 })
     )
+    expect(s3ClientConfigs.at(-1)?.region).toBe('cn-south-1')
   })
 
   it('cancels a resumable upload and clears its resume record', async () => {

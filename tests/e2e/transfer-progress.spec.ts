@@ -94,9 +94,17 @@ test.describe('传输进度展示', () => {
     await expect(task.getByTestId('task-progress')).toBeVisible({ timeout: 30_000 })
 
     // Verify task completes successfully
-    await expect(task.getByTestId(testId.taskStatus)).toHaveAttribute('data-status', 'success', {
+    const statusBadge = task.getByTestId(testId.taskStatus)
+    await expect(statusBadge).toHaveAttribute('data-status', 'success', {
       timeout: 120_000
     })
+    await expect(statusBadge).toHaveCSS('white-space', 'nowrap')
+    const statusBox = await statusBadge.boundingBox()
+    expect(statusBox?.height ?? 0).toBeLessThan(30)
+    const panelBox = await window.getByTestId(testId.transferCenter).boundingBox()
+    expect((statusBox?.x ?? 0) + (statusBox?.width ?? 0)).toBeLessThanOrEqual(
+      (panelBox?.x ?? 0) + (panelBox?.width ?? 0)
+    )
 
     // Verify file appears in file list
     await window.keyboard.press('Escape')

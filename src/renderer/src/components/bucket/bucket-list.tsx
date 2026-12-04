@@ -43,9 +43,9 @@ export function BucketList({
                 type="button"
                 onClick={() => onSelect(bucket.name)}
                 className={cn(
-                  'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors cursor-pointer',
+                  'flex w-full items-center gap-2 border-l-[3px] border-transparent px-2 py-2 text-left text-sm transition-colors cursor-pointer',
                   selectedBucket === bucket.name
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-primary'
+                    ? 'border-primary bg-sidebar-accent text-sidebar-accent-foreground'
                     : 'hover:bg-sidebar-accent/50'
                 )}
               >

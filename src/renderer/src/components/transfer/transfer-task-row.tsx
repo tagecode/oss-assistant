@@ -40,11 +40,14 @@ export function TransferTaskRow({
   const statusKey = STATUS_KEYS[task.status]
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border p-3" data-testid="transfer-task">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+    <div
+      className="flex w-full min-w-0 flex-col gap-2 rounded-lg border p-3"
+      data-testid="transfer-task"
+    >
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <Icon className="size-4 shrink-0 text-muted-foreground" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{fileName}</p>
             <p className="truncate text-xs text-muted-foreground">
               {task.bucket}/{task.objectKey}
@@ -54,6 +57,7 @@ export function TransferTaskRow({
         {statusKey && (
           <Badge
             variant={STATUS_VARIANT[task.status]}
+            className="shrink-0 whitespace-nowrap"
             data-testid="task-status"
             data-status={task.status}
           >
@@ -81,7 +85,7 @@ export function TransferTaskRow({
       {task.errorMessage && (
         <p
           className={cn(
-            'text-xs',
+            'break-words text-xs',
             task.status === 'running' ? 'text-muted-foreground' : 'text-destructive'
           )}
         >

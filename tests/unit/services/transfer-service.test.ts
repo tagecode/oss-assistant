@@ -283,7 +283,7 @@ describe('TransferService downloads, deletes and queue limits', () => {
     })
 
     expect(downloadObject).toHaveBeenCalledOnce()
-    expect(service.list().find((t) => t.id === task.id)?.errorMessage).toBe('403 Forbidden')
+    expect(service.list().find((t) => t.id === task.id)?.errorMessage).toContain('凭证无效')
   })
 
   it('marks a delete task failed when the provider reports a failed key', async () => {
@@ -303,7 +303,7 @@ describe('TransferService downloads, deletes and queue limits', () => {
     await vi.waitFor(() => {
       expect(service.list().find((t) => t.id === task.id)?.status).toBe('failed')
     })
-    expect(service.list().find((t) => t.id === task.id)?.errorMessage).toBe('access denied')
+    expect(service.list().find((t) => t.id === task.id)?.errorMessage).toContain('凭证无效')
   })
 
   it('completes a delete task when the provider succeeds', async () => {
