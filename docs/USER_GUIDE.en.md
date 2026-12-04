@@ -24,16 +24,20 @@ Download the installer for your platform from the [Releases](https://github.com/
 
 Supported providers:
 
-| Provider          | Required fields                                                               |
-| ----------------- | ----------------------------------------------------------------------------- |
-| Qiniu Kodo        | Access Key, Secret Key, region (z0 / z1 / z2)                                 |
-| Alibaba Cloud OSS | AccessKey ID, Secret, region                                                  |
-| Tencent Cloud COS | SecretId, SecretKey, region; bucket name must include APPID                   |
-| Huawei Cloud OBS  | Access Key ID, Secret Access Key, region (S3-compatible API)                  |
-| Baidu Cloud BOS   | Access Key, Secret Key, region (S3-compatible API)                            |
-| Volcengine TOS    | Access Key, Secret Key, region (S3-compatible API)                            |
-| AWS S3            | Access Key ID, Secret, region                                                 |
-| S3-compatible     | Access Key, Secret, endpoint, region; enable path-style for MinIO and similar |
+| Provider                | Required fields                                                               |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| Qiniu Kodo              | Access Key, Secret Key, region (z0 / z1 / z2)                                 |
+| Alibaba Cloud OSS       | AccessKey ID, Secret, region                                                  |
+| Tencent Cloud COS       | SecretId, SecretKey, region; bucket name must include APPID                   |
+| Huawei Cloud OBS        | Access Key ID, Secret Access Key, region (S3-compatible API)                  |
+| Baidu Cloud BOS         | Access Key, Secret Key, region (S3-compatible API)                            |
+| Volcengine TOS          | Access Key, Secret Key, region (S3-compatible API)                            |
+| Kingsoft Cloud KS3      | Access Key, Secret Key, region (S3-compatible API)                            |
+| NetEase Cloud NOS       | Access Key, Secret Key, region (S3-compatible API)                            |
+| Upyun USS               | S3 AccessKey, S3 SecretKey (routed by Upyun; no region or endpoint)           |
+| China Mobile Ecloud EOS | Access Key, Secret Key, region (S3-compatible API)                            |
+| AWS S3                  | Access Key ID, Secret, region                                                 |
+| S3-compatible           | Access Key, Secret, endpoint, region; enable path-style for MinIO and similar |
 
 ### 3. Browse files
 

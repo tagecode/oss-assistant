@@ -108,6 +108,44 @@ describe('S3Provider', () => {
     ])
   })
 
+  it('derives endpoints for KS3, NOS and Ecloud, and forces path style for Upyun', async () => {
+    sendMock.mockResolvedValue({ Buckets: [] })
+    const provider = new S3Provider()
+
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'kingsoft-ks3',
+      region: 'cn-hk-1'
+    })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'netease-nos',
+      region: 'southchina1'
+    })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'ecloud-eos',
+      region: 'beijing-1'
+    })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'upyun-uss',
+      region: 'us-east-1'
+    })
+
+    expect(clientConfigs.map((config) => config.endpoint)).toEqual([
+      'https://ks3-cn-hk-1.ksyuncs.com',
+      'https://nos-southchina1.126.net',
+      'https://eos-beijing-1.cmecloud.cn',
+      'https://s3.api.upyun.com'
+    ])
+    expect(clientConfigs[3]?.forcePathStyle).toBe(true)
+  })
+
   it('uses HeadBucket region before listing objects for AWS S3', async () => {
     sendMock.mockResolvedValueOnce({ BucketRegion: 'ap-southeast-1' }).mockResolvedValueOnce({
       CommonPrefixes: [],

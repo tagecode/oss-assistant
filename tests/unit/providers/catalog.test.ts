@@ -31,6 +31,19 @@ describe('provider catalog', () => {
     )
     expect(getProviderDescriptor('baidu-bos').defaultRegion).toBe('bj')
     expect(getProviderDescriptor('volcengine-tos').defaultRegion).toBe('cn-beijing')
+    expect(getProviderDescriptor('kingsoft-ks3').s3EndpointPattern).toBe(
+      'https://ks3-{region}.ksyuncs.com'
+    )
+    expect(getProviderDescriptor('netease-nos').defaultRegion).toBe('eastchina1')
+    expect(getProviderDescriptor('upyun-uss').s3Endpoint).toBe('https://s3.api.upyun.com')
+    expect(getProviderDescriptor('upyun-uss').s3ForcePathStyle).toBe(true)
+    expect(getProviderDescriptor('ecloud-eos').s3EndpointPattern).toBe(
+      'https://eos-{region}.cmecloud.cn'
+    )
+    expect(getProviderDescriptor('kingsoft-ks3').endpoint.visible).toBe(false)
+    expect(getProviderDescriptor('netease-nos').bucketDomain.visible).toBe(false)
+    expect(getProviderDescriptor('upyun-uss').pathStyleAccess.visible).toBe(false)
+    expect(getProviderDescriptor('ecloud-eos').pathStyleAccess.visible).toBe(false)
     expect(getProviderDescriptor('huawei-obs').endpoint.visible).toBe(false)
     expect(getProviderDescriptor('baidu-bos').bucketDomain.visible).toBe(false)
     expect(getProviderDescriptor('volcengine-tos').pathStyleAccess.visible).toBe(false)

@@ -29,6 +29,10 @@ export interface ProviderDescriptor {
   s3Compatible: boolean
   /** 内置 S3 兼容厂商的端点模板，`{region}` 会被账户区域替换。 */
   s3EndpointPattern?: string
+  /** 固定端点，用于不区分区域的服务（如又拍云）。 */
+  s3Endpoint?: string
+  /** 该服务只支持路径风格访问时置 true。 */
+  s3ForcePathStyle?: boolean
 }
 
 const QINIU_REGIONS: ProviderRegion[] = [
@@ -118,6 +122,34 @@ const VOLCENGINE_TOS_REGIONS: ProviderRegion[] = [
   { value: 'ap-southeast-1', label: { zh: '亚太-新加坡', en: 'Asia Pacific - Singapore' } }
 ]
 
+const KINGSOFT_KS3_REGIONS: ProviderRegion[] = [
+  { value: 'cn-beijing', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'cn-shanghai', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'cn-hk-1', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'sgp', label: { zh: '新加坡', en: 'Singapore' } }
+]
+
+const NETEASE_NOS_REGIONS: ProviderRegion[] = [
+  { value: 'eastchina1', label: { zh: '华东-杭州', en: 'East China - Hangzhou' } },
+  { value: 'eastchina2', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'northchina1', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'southchina1', label: { zh: '华南-广州', en: 'South China - Guangzhou' } }
+]
+
+const UPYUN_USS_REGIONS: ProviderRegion[] = [
+  { value: 'us-east-1', label: { zh: '自动（由又拍云路由）', en: 'Automatic (routed by Upyun)' } }
+]
+
+const ECLOUD_EOS_REGIONS: ProviderRegion[] = [
+  { value: 'wuxi-1', label: { zh: '华东-苏州', en: 'East China - Suzhou' } },
+  { value: 'beijing-1', label: { zh: '华北-北京一', en: 'North China - Beijing 1' } },
+  { value: 'beijing-2', label: { zh: '华北-北京二', en: 'North China - Beijing 2' } },
+  { value: 'shanghai-1', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'guangzhou-1', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'zhengzhou-1', label: { zh: '华中-郑州', en: 'Central China - Zhengzhou' } },
+  { value: 'hunan-1', label: { zh: '华中-长沙', en: 'Central China - Changsha' } }
+]
+
 const AWS_REGIONS: ProviderRegion[] = [
   { value: 'us-east-1', label: { zh: '美国东部-弗吉尼亚', en: 'US East (N. Virginia)' } },
   { value: 'us-east-2', label: { zh: '美国东部-俄亥俄', en: 'US East (Ohio)' } },
@@ -202,6 +234,55 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     pathStyleAccess: { visible: false, required: false },
     s3Compatible: true,
     s3EndpointPattern: 'https://tos-s3-{region}.volces.com'
+  },
+  'kingsoft-ks3': {
+    id: 'kingsoft-ks3',
+    labelKey: 'providerKingsoftKs3',
+    guideFieldsKey: 'guideKingsoftFields',
+    regions: KINGSOFT_KS3_REGIONS,
+    defaultRegion: 'cn-beijing',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://ks3-{region}.ksyuncs.com'
+  },
+  'netease-nos': {
+    id: 'netease-nos',
+    labelKey: 'providerNeteaseNos',
+    guideFieldsKey: 'guideNeteaseFields',
+    regions: NETEASE_NOS_REGIONS,
+    defaultRegion: 'eastchina1',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://nos-{region}.126.net'
+  },
+  'upyun-uss': {
+    id: 'upyun-uss',
+    labelKey: 'providerUpyunUss',
+    guideFieldsKey: 'guideUpyunFields',
+    regions: UPYUN_USS_REGIONS,
+    defaultRegion: 'us-east-1',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3Endpoint: 'https://s3.api.upyun.com',
+    s3ForcePathStyle: true
+  },
+  'ecloud-eos': {
+    id: 'ecloud-eos',
+    labelKey: 'providerEcloudEos',
+    guideFieldsKey: 'guideEcloudFields',
+    regions: ECLOUD_EOS_REGIONS,
+    defaultRegion: 'wuxi-1',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://eos-{region}.cmecloud.cn'
   },
   'aws-s3': {
     id: 'aws-s3',

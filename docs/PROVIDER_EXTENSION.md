@@ -2,7 +2,7 @@
 
 [English](PROVIDER_EXTENSION.en.md)
 
-OSS 助手目前内置七牛云 Kodo、阿里云 OSS、腾讯云 COS、华为云 OBS、百度云 BOS、火山引擎 TOS、AWS S3 和 S3 兼容八种服务商。本文说明如何新增源码级服务商，以及第三方运行时插件的当前边界。
+OSS 助手目前内置七牛云 Kodo、阿里云 OSS、腾讯云 COS、华为云 OBS、百度云 BOS、火山引擎 TOS、AWS S3 和 S3 兼容服务，共十二种服务商。本文说明如何新增源码级服务商，以及第三方运行时插件的当前边界。
 
 ## 架构
 

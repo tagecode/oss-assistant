@@ -229,6 +229,23 @@ describe('AccountFormDialog', () => {
     expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
   })
 
+  it('shows Upyun USS with automatic region and no endpoint fields', () => {
+    const upyunAccount: AccountPublic = {
+      ...existingAccount,
+      id: 'acc-upyun',
+      name: '又拍云 USS',
+      provider: 'upyun-uss',
+      region: 'us-east-1',
+      bucketDomain: undefined
+    }
+    renderDialog({ account: upyunAccount })
+
+    expect(screen.getByLabelText(/^区域/)).toHaveTextContent('自动')
+    expect(screen.queryByLabelText('Endpoint')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
+  })
+
   it('shows endpoint and path-style fields for s3-compatible provider', () => {
     const s3Account: AccountPublic = {
       ...existingAccount,

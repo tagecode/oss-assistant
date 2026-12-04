@@ -66,18 +66,22 @@ export class S3Provider implements StorageProvider {
     const endpoint = credentials.endpoint?.trim()
     if (endpoint) return endpoint
 
-    const pattern = getProviderDescriptor(credentials.provider ?? 's3-compatible').s3EndpointPattern
+    const descriptor = getProviderDescriptor(credentials.provider ?? 's3-compatible')
+    if (descriptor.s3Endpoint) return descriptor.s3Endpoint
+
+    const pattern = descriptor.s3EndpointPattern
     if (!pattern || !credentials.region) return undefined
     return pattern.replace('{region}', credentials.region)
   }
 
   private createClient(credentials: ProviderCredentials, regionOverride?: string): S3Client {
     const isAwsS3 = this.isAwsS3(credentials)
+    const descriptor = getProviderDescriptor(credentials.provider ?? 's3-compatible')
 
     return new S3Client({
       region: regionOverride || credentials.region || 'us-east-1',
       endpoint: this.resolveEndpoint(credentials),
-      forcePathStyle: credentials.pathStyleAccess ?? false,
+      forcePathStyle: credentials.pathStyleAccess ?? descriptor.s3ForcePathStyle ?? false,
       followRegionRedirects: isAwsS3,
       credentials: {
         accessKeyId: credentials.accessKeyId,

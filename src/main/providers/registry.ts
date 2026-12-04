@@ -19,6 +19,10 @@ const PROVIDER_FACTORIES: Record<StorageProvider, ProviderFactory> = {
   'huawei-obs': () => new S3Provider(),
   'baidu-bos': () => new S3Provider(),
   'volcengine-tos': () => new S3Provider(),
+  'kingsoft-ks3': () => new S3Provider(),
+  'netease-nos': () => new S3Provider(),
+  'upyun-uss': () => new S3Provider(),
+  'ecloud-eos': () => new S3Provider(),
   'aws-s3': () => new S3Provider(),
   's3-compatible': () => new S3Provider()
 }

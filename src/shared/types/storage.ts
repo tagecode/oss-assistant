@@ -5,6 +5,10 @@ export const STORAGE_PROVIDER_IDS = [
   'huawei-obs',
   'baidu-bos',
   'volcengine-tos',
+  'kingsoft-ks3',
+  'netease-nos',
+  'upyun-uss',
+  'ecloud-eos',
   'aws-s3',
   's3-compatible'
 ] as const
