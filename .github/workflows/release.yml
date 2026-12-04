@@ -115,7 +115,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y xvfb
-          deb=$(find artifact -type f -name '*.deb' -print -quit)
+          deb=$(find "$PWD/artifact" -type f -name '*.deb' -print -quit)
           test -n "$deb"
           sudo apt-get install -y "$deb"
           executable="/opt/OSS 助手/oss-assistant"
