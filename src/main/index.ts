@@ -9,6 +9,8 @@ import { TransferService } from './services/transfer-service'
 import { DiagnosticService } from './services/diagnostic-service'
 import { UpdateService } from './services/update-service'
 import { E2eMockProvider, isE2eMockMode } from './providers/e2e-mock-provider'
+import { createProviderRegistry } from './providers/registry'
+import { STORAGE_PROVIDER_IDS } from '../shared/types/storage'
 import { registerIpcHandlers } from './ipc/register-ipc'
 
 let servicesInitialized = false
@@ -24,16 +26,11 @@ function initServices(): void {
   const accountService = new AccountService(credentialService)
   const diagnosticService = new DiagnosticService()
   const mockProvider = isE2eMockMode() ? new E2eMockProvider() : null
-  const mockProviders = mockProvider
-    ? {
-        qiniu: mockProvider,
-        'aliyun-oss': mockProvider,
-        'aws-s3': mockProvider,
-        's3-compatible': mockProvider
-      }
-    : undefined
-  const storageService = new StorageService(accountService, mockProviders)
-  const transferService = new TransferService(accountService, settingsService, mockProviders)
+  const providers = mockProvider
+    ? Object.fromEntries(STORAGE_PROVIDER_IDS.map((id) => [id, mockProvider]))
+    : createProviderRegistry()
+  const storageService = new StorageService(accountService, providers)
+  const transferService = new TransferService(accountService, settingsService, providers)
   updateService = new UpdateService(settingsService, diagnosticService)
 
   diagnosticService.pruneLogs(settingsService.get().logRetentionDays)

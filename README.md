@@ -175,6 +175,7 @@ git push origin v1.0.0
 - [用户指南](docs/USER_GUIDE.md) · [User Guide (EN)](docs/USER_GUIDE.en.md)
 - [发布检查清单](docs/RELEASE_CHECKLIST.md)
 - [未签名构建说明](docs/UNSIGNED_BUILD.md)
+- [扩展存储服务商](docs/PROVIDER_EXTENSION.md)
 - [变更日志](CHANGELOG.md)
 
 ## 许可证

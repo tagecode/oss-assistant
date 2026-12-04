@@ -4,9 +4,7 @@ import { BrowserWindow } from 'electron'
 import type { TransferProgress, TransferTask, TransferType } from '../../shared/types/storage'
 import { AccountService } from './account-service'
 import { SettingsService } from './settings-service'
-import { QiniuProvider } from '../providers/qiniu-provider'
-import { AliyunOssProvider } from '../providers/aliyun-oss-provider'
-import { S3Provider } from '../providers/s3-provider'
+import { createProviderRegistry } from '../providers/registry'
 import {
   accountToCredentials,
   type ProviderCredentials,
@@ -58,12 +56,7 @@ export class TransferService {
   ) {
     this.accountService = accountService
     this.settingsService = settingsService
-    this.providers = providers ?? {
-      qiniu: new QiniuProvider(),
-      'aliyun-oss': new AliyunOssProvider(),
-      'aws-s3': new S3Provider(),
-      's3-compatible': new S3Provider()
-    }
+    this.providers = providers ?? createProviderRegistry()
     this.retryBaseDelayMs = retryBaseDelayMs
   }
 

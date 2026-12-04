@@ -1,3 +1,4 @@
+import { PROVIDERS } from '../../../shared/providers'
 import type {
   BucketInfo,
   Language,
@@ -140,6 +141,8 @@ const messages = {
     validationRegion: '请选择区域',
     validationBucketDomain: '请输入 Bucket 域名（下载文件需要）',
     validationEndpoint: '请输入 Endpoint',
+    pathStyleAccess: '使用 Path-style 访问',
+    pathStyleAccessHint: '部分 S3 兼容服务（如 MinIO）需要开启；AWS S3 不需要。',
     providerQiniu: '七牛云 Kodo',
     providerAliyun: '阿里云 OSS',
     providerAwsS3: 'AWS S3',
@@ -333,6 +336,9 @@ const messages = {
     validationRegion: 'Region is required',
     validationBucketDomain: 'Bucket domain is required for downloads',
     validationEndpoint: 'Endpoint is required',
+    pathStyleAccess: 'Use path-style access',
+    pathStyleAccessHint:
+      'Enable this for some S3-compatible services such as MinIO; AWS S3 does not need it.',
     providerQiniu: 'Qiniu Kodo',
     providerAliyun: 'Alibaba Cloud OSS',
     providerAwsS3: 'AWS S3',
@@ -417,15 +423,8 @@ export function t(
   return text
 }
 
-const PROVIDER_KEYS: Record<StorageProvider, MessageKey> = {
-  qiniu: 'providerQiniu',
-  'aliyun-oss': 'providerAliyun',
-  'aws-s3': 'providerAwsS3',
-  's3-compatible': 'providerS3Compatible'
-}
-
 export function providerLabel(locale: Language, provider: StorageProvider | string): string {
-  const key = PROVIDER_KEYS[provider as StorageProvider]
+  const key = PROVIDERS[provider as StorageProvider]?.labelKey as MessageKey | undefined
   return key ? t(locale, key) : provider
 }
 

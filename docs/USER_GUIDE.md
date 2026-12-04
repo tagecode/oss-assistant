@@ -24,12 +24,12 @@
 
 支持的服务商：
 
-| 服务商      | 必填字段                                 |
-| ----------- | ---------------------------------------- |
-| 七牛云 Kodo | Access Key、Secret Key、区域（z0/z1/z2） |
-| 阿里云 OSS  | AccessKey ID、Secret、区域               |
-| AWS S3      | Access Key ID、Secret、区域              |
-| 兼容 S3     | Access Key、Secret、Endpoint、区域       |
+| 服务商      | 必填字段                                                      |
+| ----------- | ------------------------------------------------------------- |
+| 七牛云 Kodo | Access Key、Secret Key、区域（z0/z1/z2）                      |
+| 阿里云 OSS  | AccessKey ID、Secret、区域                                    |
+| AWS S3      | Access Key ID、Secret、区域                                   |
+| 兼容 S3     | Access Key、Secret、Endpoint、区域；MinIO 等可开启 Path-style |
 
 ### 3. 浏览文件
 

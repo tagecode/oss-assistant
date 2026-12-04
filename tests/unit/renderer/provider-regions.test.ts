@@ -10,6 +10,7 @@ describe('provider-regions', () => {
     expect(getDefaultRegion('qiniu')).toBe('z0')
     expect(getDefaultRegion('aliyun-oss')).toBe('oss-cn-hangzhou')
     expect(getDefaultRegion('aws-s3')).toBe('us-east-1')
+    expect(getDefaultRegion('s3-compatible')).toBe('us-east-1')
   })
 
   it('includes saved custom region when editing legacy value', () => {

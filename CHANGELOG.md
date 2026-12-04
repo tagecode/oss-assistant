@@ -7,6 +7,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **S3 兼容服务的 Path-style 开关**：账户表单新增「使用 Path-style 访问」，MinIO 等必须使用 path-style 寻址的服务可直接配置
+
+### Changed
+
+- **服务商元数据与实现注册表统一**：新增 `src/shared/providers.ts` 作为字段、区域和能力的单一来源，主进程改用 `src/main/providers/registry.ts` 统一创建实例；账户表单、帮助页、区域列表不再各自维护硬编码服务商列表
+- 新增 [扩展存储服务商](docs/PROVIDER_EXTENSION.md) 开发文档，说明内置服务商接入步骤和第三方运行时插件的当前边界
+
 ## [1.2.0] - 2026-12-04
 
 ### Added

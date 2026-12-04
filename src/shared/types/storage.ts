@@ -1,4 +1,6 @@
-export type StorageProvider = 'qiniu' | 'aliyun-oss' | 'aws-s3' | 's3-compatible'
+export const STORAGE_PROVIDER_IDS = ['qiniu', 'aliyun-oss', 'aws-s3', 's3-compatible'] as const
+
+export type StorageProvider = (typeof STORAGE_PROVIDER_IDS)[number]
 
 export type TransferType = 'upload' | 'download' | 'delete'
 export type TransferStatus = 'queued' | 'running' | 'success' | 'failed' | 'cancelled'

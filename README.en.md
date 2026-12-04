@@ -175,6 +175,7 @@ Issues and pull requests are welcome. Before submitting:
 - [User Guide](docs/USER_GUIDE.en.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Unsigned build notice](docs/UNSIGNED_BUILD.en.md)
+- [Extending storage providers](docs/PROVIDER_EXTENSION.en.md)
 - [Changelog](CHANGELOG.md)
 
 ## License

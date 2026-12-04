@@ -21,16 +21,23 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Switch } from '@/components/ui/switch'
 import { useI18n } from '@/hooks/use-i18n'
 import type { MessageKey } from '@/lib/i18n'
-import { isProviderFieldRequired, validateAccountForm } from '@/lib/account-form-validation'
+import { validateAccountForm } from '@/lib/account-form-validation'
 import { getDefaultRegion, getRegionLabel, getRegionOptions } from '@/lib/provider-regions'
 import { cn } from '@/lib/utils'
-import type { AccountInput, AccountPublic, StorageProvider } from '../../../../shared/types/storage'
+import { getProviderDescriptor, PROVIDER_LIST } from '../../../../shared/providers'
+import {
+  STORAGE_PROVIDER_IDS,
+  type AccountInput,
+  type AccountPublic,
+  type StorageProvider
+} from '../../../../shared/types/storage'
 
 type FormData = {
   name: string
-  provider: 'qiniu' | 'aliyun-oss' | 'aws-s3' | 's3-compatible'
+  provider: StorageProvider
   accessKeyId?: string
   secretKey?: string
   region?: string
@@ -75,7 +82,7 @@ function AccountFormBody({
       z
         .object({
           name: z.string(),
-          provider: z.enum(['qiniu', 'aliyun-oss', 'aws-s3', 's3-compatible']),
+          provider: z.enum(STORAGE_PROVIDER_IDS),
           accessKeyId: z.string().optional(),
           secretKey: z.string().optional(),
           region: z.string().optional(),
@@ -111,13 +118,16 @@ function AccountFormBody({
       secretKey: '',
       region: account?.region ?? getDefaultRegion(account?.provider ?? 'qiniu'),
       endpoint: account?.endpoint ?? '',
-      bucketDomain: account?.bucketDomain ?? ''
+      bucketDomain: account?.bucketDomain ?? '',
+      pathStyleAccess: account?.pathStyleAccess
     }
   })
 
   const provider = useWatch({ control: form.control, name: 'provider' })
   const region = useWatch({ control: form.control, name: 'region' })
-  const needsEndpoint = provider === 's3-compatible'
+  const pathStyleAccess = useWatch({ control: form.control, name: 'pathStyleAccess' })
+  const descriptor = getProviderDescriptor(provider)
+  const needsEndpoint = descriptor.endpoint.visible
   const regionOptions = useMemo(
     () => getRegionOptions(provider, account?.region),
     [provider, account?.region]
@@ -137,7 +147,8 @@ function AccountFormBody({
       secretKey: '',
       region: account?.region ?? getDefaultRegion(account?.provider ?? 'qiniu'),
       endpoint: account?.endpoint ?? '',
-      bucketDomain: account?.bucketDomain ?? ''
+      bucketDomain: account?.bucketDomain ?? '',
+      pathStyleAccess: account?.pathStyleAccess
     })
   }, [open, account, form])
 
@@ -147,9 +158,9 @@ function AccountFormBody({
       name: values.name,
       provider: values.provider as StorageProvider,
       region: values.region || undefined,
-      endpoint: values.endpoint || undefined,
-      bucketDomain: values.bucketDomain || undefined,
-      pathStyleAccess: values.pathStyleAccess
+      endpoint: descriptor.endpoint.visible ? values.endpoint || undefined : undefined,
+      bucketDomain: descriptor.bucketDomain.visible ? values.bucketDomain || undefined : undefined,
+      pathStyleAccess: descriptor.pathStyleAccess.visible ? values.pathStyleAccess : undefined
     }
     if (values.accessKeyId) payload.accessKeyId = values.accessKeyId
     if (values.secretKey) payload.secretKey = values.secretKey
@@ -197,12 +208,8 @@ function AccountFormBody({
     }
   }
 
-  const providerOptions: { value: FormData['provider']; labelKey: MessageKey }[] = [
-    { value: 'qiniu', labelKey: 'providerQiniu' },
-    { value: 'aliyun-oss', labelKey: 'providerAliyun' },
-    { value: 'aws-s3', labelKey: 'providerAwsS3' },
-    { value: 's3-compatible', labelKey: 'providerS3Compatible' }
-  ]
+  const providerOptions: { value: FormData['provider']; labelKey: MessageKey }[] =
+    PROVIDER_LIST.map((item) => ({ value: item.id, labelKey: item.labelKey as MessageKey }))
 
   return (
     <>
@@ -314,7 +321,7 @@ function AccountFormBody({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="endpoint">
               {tr('endpoint')}
-              {isProviderFieldRequired(provider, 'endpoint') && <RequiredMark />}
+              {descriptor.endpoint.required && <RequiredMark />}
             </Label>
             <Input id="endpoint" {...form.register('endpoint')} />
             {form.formState.errors.endpoint && (
@@ -323,11 +330,11 @@ function AccountFormBody({
           </div>
         )}
 
-        {provider === 'qiniu' && (
+        {descriptor.bucketDomain.visible && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bucketDomain">
               {tr('bucketDomain')}
-              <RequiredMark />
+              {descriptor.bucketDomain.required && <RequiredMark />}
             </Label>
             <Input id="bucketDomain" {...form.register('bucketDomain')} />
             {form.formState.errors.bucketDomain && (
@@ -335,6 +342,23 @@ function AccountFormBody({
                 {form.formState.errors.bucketDomain.message}
               </p>
             )}
+          </div>
+        )}
+
+        {descriptor.pathStyleAccess.visible && (
+          <div className="flex items-start justify-between gap-4 rounded-md border p-3">
+            <div className="space-y-1">
+              <Label htmlFor="pathStyleAccess">{tr('pathStyleAccess')}</Label>
+              <p className="text-xs text-muted-foreground">{tr('pathStyleAccessHint')}</p>
+            </div>
+            <Switch
+              id="pathStyleAccess"
+              checked={pathStyleAccess ?? false}
+              onCheckedChange={(checked) =>
+                form.setValue('pathStyleAccess', checked, { shouldValidate: true })
+              }
+              data-testid="account-path-style"
+            />
           </div>
         )}
       </div>

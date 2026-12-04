@@ -195,7 +195,7 @@ describe('AccountFormDialog', () => {
     expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
   })
 
-  it('shows endpoint field for s3-compatible provider', () => {
+  it('shows endpoint and path-style fields for s3-compatible provider', () => {
     const s3Account: AccountPublic = {
       ...existingAccount,
       id: 'acc-s3',
@@ -207,6 +207,40 @@ describe('AccountFormDialog', () => {
     renderDialog({ account: s3Account })
 
     expect(screen.getByLabelText(/Endpoint/)).toBeInTheDocument()
+    expect(screen.getByTestId('account-path-style')).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
+  })
+
+  it('does not show path-style field for qiniu', () => {
+    renderDialog({ account: existingAccount })
+    expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
+  })
+
+  it('saves path-style access for s3-compatible provider', async () => {
+    const user = userEvent.setup()
+    const s3Account: AccountPublic = {
+      ...existingAccount,
+      id: 'acc-s3-save',
+      name: 'MinIO',
+      provider: 's3-compatible',
+      endpoint: 'https://minio.example.com',
+      bucketDomain: undefined
+    }
+    const { onSave } = renderDialog({ account: s3Account })
+
+    await user.click(screen.getByTestId('account-path-style'))
+    await user.click(screen.getByRole('button', { name: '保存' }))
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledOnce()
+    })
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 's3-compatible',
+        endpoint: 'https://minio.example.com',
+        pathStyleAccess: true
+      })
+    )
   })
 
   it('shows region dropdown with default qiniu region', () => {

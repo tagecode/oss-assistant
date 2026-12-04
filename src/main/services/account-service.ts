@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs'
 import { join } from 'path'
 import { app } from 'electron'
 import { randomUUID } from 'crypto'
+import { getProviderDescriptor } from '../../shared/providers'
 import type { AccountConfig, AccountInput, AccountPublic } from '../../shared/types/storage'
 import { CredentialService } from './credential-service'
 
@@ -129,7 +130,7 @@ export class AccountService {
       encryptedAccessKeyRef,
       encryptedSecretRef,
       region: input.region,
-      endpoint: input.provider === 'aws-s3' ? undefined : input.endpoint,
+      endpoint: getProviderDescriptor(input.provider).endpoint.visible ? input.endpoint : undefined,
       bucketDomain: input.bucketDomain,
       pathStyleAccess: input.pathStyleAccess,
       createdAt: now,
@@ -171,7 +172,9 @@ export class AccountService {
       encryptedAccessKeyRef,
       encryptedSecretRef,
       region: input.region ?? existing.region,
-      endpoint: provider === 'aws-s3' ? undefined : (input.endpoint ?? existing.endpoint),
+      endpoint: getProviderDescriptor(provider).endpoint.visible
+        ? (input.endpoint ?? existing.endpoint)
+        : undefined,
       bucketDomain: input.bucketDomain ?? existing.bucketDomain,
       pathStyleAccess: input.pathStyleAccess ?? existing.pathStyleAccess,
       updatedAt: now

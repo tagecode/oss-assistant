@@ -1,3 +1,4 @@
+import { getProviderDescriptor } from '../../../shared/providers'
 import type { AccountPublic, StorageProvider } from '../../../shared/types/storage'
 
 export type AccountFormValues = {
@@ -43,8 +44,7 @@ export function isProviderFieldRequired(
   provider: StorageProvider,
   field: 'bucketDomain' | 'endpoint'
 ): boolean {
-  if (field === 'bucketDomain') return provider === 'qiniu'
-  return provider === 's3-compatible'
+  return getProviderDescriptor(provider)[field].required
 }
 
 export function validateAccountForm(
@@ -71,11 +71,13 @@ export function validateAccountForm(
     issues.push({ path: 'region', message: messages.validationRegion })
   }
 
-  if (data.provider === 'qiniu') {
+  const descriptor = getProviderDescriptor(data.provider)
+
+  if (descriptor.bucketDomain.visible && descriptor.bucketDomain.required) {
     const bucketDomain = getEffectiveProviderField(
       data.bucketDomain,
       account,
-      'qiniu',
+      data.provider,
       'bucketDomain'
     )
     if (!bucketDomain) {
@@ -83,8 +85,8 @@ export function validateAccountForm(
     }
   }
 
-  if (data.provider === 's3-compatible') {
-    const endpoint = getEffectiveProviderField(data.endpoint, account, 's3-compatible', 'endpoint')
+  if (descriptor.endpoint.visible && descriptor.endpoint.required) {
+    const endpoint = getEffectiveProviderField(data.endpoint, account, data.provider, 'endpoint')
     if (!endpoint) {
       issues.push({ path: 'endpoint', message: messages.validationEndpoint })
     }

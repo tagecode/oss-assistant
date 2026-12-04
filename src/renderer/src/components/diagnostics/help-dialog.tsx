@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useI18n } from '@/hooks/use-i18n'
 import { providerLabel, type MessageKey } from '@/lib/i18n'
+import { PROVIDER_LIST } from '../../../../shared/providers'
 import { toast } from 'sonner'
 
 interface HelpDialogProps {
@@ -45,12 +46,10 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps): React.JSX.E
 
   const providerGuides = useMemo(
     () =>
-      [
-        { provider: 'qiniu' as const, fieldsKey: 'guideQiniuFields' as MessageKey },
-        { provider: 'aliyun-oss' as const, fieldsKey: 'guideAliyunFields' as MessageKey },
-        { provider: 'aws-s3' as const, fieldsKey: 'guideAwsFields' as MessageKey },
-        { provider: 's3-compatible' as const, fieldsKey: 'guideS3Fields' as MessageKey }
-      ] as const,
+      PROVIDER_LIST.map((item) => ({
+        provider: item.id,
+        fieldsKey: item.guideFieldsKey as MessageKey
+      })),
     []
   )
 
