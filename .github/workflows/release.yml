@@ -125,7 +125,17 @@ jobs:
             echo "$missing"
             exit 1
           fi
-          timeout 30s xvfb-run -a "$executable" --no-sandbox --version
+          log=$(mktemp)
+          set +e
+          timeout 20s xvfb-run -a "$executable" --no-sandbox --disable-gpu >"$log" 2>&1
+          status=$?
+          set -e
+          cat "$log"
+          if [ "$status" -ne 124 ]; then
+            echo "App exited unexpectedly with status $status"
+            exit 1
+          fi
+          echo "App stayed alive for 20s on Ubuntu 22.04"
 
   release:
     name: Create GitHub Release
