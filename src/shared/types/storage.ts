@@ -1,4 +1,10 @@
-export const STORAGE_PROVIDER_IDS = ['qiniu', 'aliyun-oss', 'aws-s3', 's3-compatible'] as const
+export const STORAGE_PROVIDER_IDS = [
+  'qiniu',
+  'aliyun-oss',
+  'tencent-cos',
+  'aws-s3',
+  's3-compatible'
+] as const
 
 export type StorageProvider = (typeof STORAGE_PROVIDER_IDS)[number]
 

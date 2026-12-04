@@ -23,6 +23,8 @@ describe('provider catalog', () => {
       visible: true,
       required: true
     })
+    expect(getProviderDescriptor('tencent-cos').bucketDomain.visible).toBe(false)
+    expect(getProviderDescriptor('tencent-cos').defaultRegion).toBe('ap-guangzhou')
     expect(getProviderDescriptor('aws-s3').endpoint.visible).toBe(false)
     expect(getProviderDescriptor('s3-compatible').endpoint).toEqual({
       visible: true,

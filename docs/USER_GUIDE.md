@@ -28,6 +28,7 @@
 | ----------- | ------------------------------------------------------------- |
 | 七牛云 Kodo | Access Key、Secret Key、区域（z0/z1/z2）                      |
 | 阿里云 OSS  | AccessKey ID、Secret、区域                                    |
+| 腾讯云 COS  | SecretId、SecretKey、区域；存储桶名需包含 APPID               |
 | AWS S3      | Access Key ID、Secret、区域                                   |
 | 兼容 S3     | Access Key、Secret、Endpoint、区域；MinIO 等可开启 Path-style |
 

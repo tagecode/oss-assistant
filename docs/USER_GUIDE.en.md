@@ -28,6 +28,7 @@ Supported providers:
 | ----------------- | ----------------------------------------------------------------------------- |
 | Qiniu Kodo        | Access Key, Secret Key, region (z0 / z1 / z2)                                 |
 | Alibaba Cloud OSS | AccessKey ID, Secret, region                                                  |
+| Tencent Cloud COS | SecretId, SecretKey, region; bucket name must include APPID                   |
 | AWS S3            | Access Key ID, Secret, region                                                 |
 | S3-compatible     | Access Key, Secret, endpoint, region; enable path-style for MinIO and similar |
 

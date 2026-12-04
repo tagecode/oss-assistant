@@ -56,6 +56,34 @@ const ALIYUN_REGIONS: ProviderRegion[] = [
   { value: 'oss-us-east-1', label: { zh: '美国-弗吉尼亚', en: 'US East - Virginia' } }
 ]
 
+const TENCENT_COS_REGIONS: ProviderRegion[] = [
+  { value: 'ap-guangzhou', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'ap-shanghai', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'ap-beijing', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'ap-chengdu', label: { zh: '西南-成都', en: 'Southwest China - Chengdu' } },
+  { value: 'ap-chongqing', label: { zh: '西南-重庆', en: 'Southwest China - Chongqing' } },
+  { value: 'ap-nanjing', label: { zh: '华东-南京', en: 'East China - Nanjing' } },
+  { value: 'ap-hongkong', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'ap-singapore', label: { zh: '新加坡', en: 'Singapore' } },
+  { value: 'ap-tokyo', label: { zh: '日本-东京', en: 'Japan - Tokyo' } },
+  { value: 'ap-seoul', label: { zh: '韩国-首尔', en: 'South Korea - Seoul' } },
+  { value: 'ap-bangkok', label: { zh: '泰国-曼谷', en: 'Thailand - Bangkok' } },
+  { value: 'ap-mumbai', label: { zh: '印度-孟买', en: 'India - Mumbai' } },
+  { value: 'ap-jakarta', label: { zh: '印尼-雅加达', en: 'Indonesia - Jakarta' } },
+  { value: 'ap-shenzhen-fsi', label: { zh: '深圳-金融', en: 'Shenzhen - Finance' } },
+  { value: 'ap-silicon-valley', label: { zh: '美国-硅谷', en: 'US - Silicon Valley' } },
+  {
+    value: 'na-siliconvalley',
+    label: { zh: '美国-硅谷（旧）', en: 'US - Silicon Valley (legacy)' }
+  },
+  { value: 'eu-frankfurt', label: { zh: '德国-法兰克福', en: 'Germany - Frankfurt' } },
+  { value: 'eu-london', label: { zh: '英国-伦敦', en: 'UK - London' } },
+  { value: 'eu-moscow', label: { zh: '俄罗斯-莫斯科', en: 'Russia - Moscow' } },
+  { value: 'na-ashburn', label: { zh: '美国-阿什本', en: 'US - Ashburn' } },
+  { value: 'na-toronto', label: { zh: '加拿大-多伦多', en: 'Canada - Toronto' } },
+  { value: 'sa-saopaulo', label: { zh: '巴西-圣保罗', en: 'Brazil - São Paulo' } }
+]
+
 const AWS_REGIONS: ProviderRegion[] = [
   { value: 'us-east-1', label: { zh: '美国东部-弗吉尼亚', en: 'US East (N. Virginia)' } },
   { value: 'us-east-2', label: { zh: '美国东部-俄亥俄', en: 'US East (Ohio)' } },
@@ -89,6 +117,17 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     guideFieldsKey: 'guideAliyunFields',
     regions: ALIYUN_REGIONS,
     defaultRegion: 'oss-cn-hangzhou',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: false
+  },
+  'tencent-cos': {
+    id: 'tencent-cos',
+    labelKey: 'providerTencentCos',
+    guideFieldsKey: 'guideTencentFields',
+    regions: TENCENT_COS_REGIONS,
+    defaultRegion: 'ap-guangzhou',
     endpoint: { visible: false, required: false },
     bucketDomain: { visible: false, required: false },
     pathStyleAccess: { visible: false, required: false },

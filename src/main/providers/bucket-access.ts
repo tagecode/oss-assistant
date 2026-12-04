@@ -19,6 +19,11 @@ export function parseAliyunBucketAcl(acl: unknown): BucketAccess {
   return 'unknown'
 }
 
+/** COS Bucket ACL 是预设 ACL 字符串（private/public-read/public-read-write）。 */
+export function parseCosBucketAcl(acl: unknown): BucketAccess {
+  return parseAliyunBucketAcl(acl)
+}
+
 export function parseS3BucketGrants(
   grants: Array<{ Grantee?: { URI?: string; ID?: string }; Permission?: string }> | undefined
 ): BucketAccess {

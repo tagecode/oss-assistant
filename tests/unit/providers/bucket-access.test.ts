@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   parseAliyunBucketAcl,
+  parseCosBucketAcl,
   parseQiniuBucketAccess,
   parseS3BucketGrants
 } from '../../../src/main/providers/bucket-access'
@@ -16,6 +17,12 @@ describe('bucket access parsing', () => {
     expect(parseAliyunBucketAcl('private')).toBe('private')
     expect(parseAliyunBucketAcl('public-read')).toBe('public')
     expect(parseAliyunBucketAcl('public-read-write')).toBe('public')
+  })
+
+  it('maps tencent cos acl strings to public/private', () => {
+    expect(parseCosBucketAcl('private')).toBe('private')
+    expect(parseCosBucketAcl('public-read')).toBe('public')
+    expect(parseCosBucketAcl('public-read-write')).toBe('public')
   })
 
   it('maps s3 grants to public/private', () => {

@@ -5,11 +5,11 @@
 
 [中文 README](README.md)
 
-A cross-platform desktop app for object storage management. Manage accounts, buckets, and files for Qiniu Kodo, Alibaba Cloud OSS, AWS S3, and S3-compatible services in one place—with upload, download, delete, and transfer progress tracking.
+A cross-platform desktop app for object storage management. Manage accounts, buckets, and files for Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, AWS S3, and S3-compatible services in one place—with upload, download, delete, and transfer progress tracking.
 
 ## Features
 
-- **Multi-cloud in one app** — Qiniu Kodo, Alibaba Cloud OSS, AWS S3, S3-compatible storage
+- **Multi-cloud in one app** — Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, AWS S3, S3-compatible storage
 - **Account management** — Add, edit, and remove accounts; connection test; credentials encrypted locally
 - **File browser** — Bucket list, folder navigation, breadcrumbs, virtual scrolling for large directories
 - **File transfers** — Upload (including drag-and-drop), download, delete; multi-select and context menu. Large files upload in parts and resume from the last completed part, with exponential backoff on throttling and network errors
@@ -50,7 +50,7 @@ For detailed usage, see the [User Guide](docs/USER_GUIDE.en.md).
 - **Desktop**: Electron + electron-vite
 - **Frontend**: React 19, TypeScript, Tailwind CSS, shadcn/ui
 - **State & forms**: TanStack Query, Zustand, React Hook Form, Zod
-- **Cloud SDKs**: qiniu, ali-oss, @aws-sdk/client-s3
+- **Cloud SDKs**: qiniu, ali-oss, cos-nodejs-sdk-v5, @aws-sdk/client-s3
 - **Testing**: Vitest, Testing Library, Playwright
 - **Packaging**: electron-builder
 

@@ -5,11 +5,11 @@
 
 [English README](README.en.md)
 
-一款跨平台的对象存储管理工具桌面应用。在一个应用中管理七牛云、阿里云 OSS、AWS S3 及 S3 兼容服务的账户、存储桶与文件，支持上传、下载、删除与任务进度追踪。
+一款跨平台的对象存储管理工具桌面应用。在一个应用中管理七牛云、阿里云 OSS、腾讯云 COS、AWS S3 及 S3 兼容服务的账户、存储桶与文件，支持上传、下载、删除与任务进度追踪。
 
 ## 功能特性
 
-- **多云统一管理** — 七牛云 Kodo、阿里云 OSS、AWS S3、S3 兼容存储
+- **多云统一管理** — 七牛云 Kodo、阿里云 OSS、腾讯云 COS、AWS S3、S3 兼容存储
 - **账户管理** — 添加 / 编辑 / 删除账户，连接测试，凭证本地加密保存
 - **文件浏览** — 存储桶列表、目录导航、面包屑、虚拟滚动，大目录流畅浏览
 - **文件传输** — 上传（含拖拽）、下载、删除，批量选择与右键操作；大文件自动分片、断点续传，限流/网络错误指数退避重试
@@ -50,7 +50,7 @@
 - **桌面框架**：Electron + electron-vite
 - **前端**：React 19、TypeScript、Tailwind CSS、shadcn/ui
 - **状态与表单**：TanStack Query、Zustand、React Hook Form、Zod
-- **云 SDK**：qiniu、ali-oss、@aws-sdk/client-s3
+- **云 SDK**：qiniu、ali-oss、cos-nodejs-sdk-v5、@aws-sdk/client-s3
 - **测试**：Vitest、Testing Library、Playwright
 - **打包**：electron-builder
 

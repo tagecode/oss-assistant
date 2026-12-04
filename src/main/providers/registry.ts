@@ -1,6 +1,7 @@
 import { STORAGE_PROVIDER_IDS, type StorageProvider } from '../../shared/types/storage'
 import type { StorageProvider as ProviderImplementation } from './base-provider'
 import { AliyunOssProvider } from './aliyun-oss-provider'
+import { TencentCosProvider } from './tencent-cos-provider'
 import { QiniuProvider } from './qiniu-provider'
 import { S3Provider } from './s3-provider'
 
@@ -14,6 +15,7 @@ type ProviderFactory = () => ProviderImplementation
 const PROVIDER_FACTORIES: Record<StorageProvider, ProviderFactory> = {
   qiniu: () => new QiniuProvider(),
   'aliyun-oss': () => new AliyunOssProvider(),
+  'tencent-cos': () => new TencentCosProvider(),
   'aws-s3': () => new S3Provider(),
   's3-compatible': () => new S3Provider()
 }

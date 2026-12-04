@@ -195,6 +195,23 @@ describe('AccountFormDialog', () => {
     expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
   })
 
+  it('shows Tencent COS region and hides endpoint, bucket domain and path-style', () => {
+    const tencentAccount: AccountPublic = {
+      ...existingAccount,
+      id: 'acc-cos',
+      name: '腾讯云 COS',
+      provider: 'tencent-cos',
+      region: 'ap-shanghai',
+      bucketDomain: undefined
+    }
+    renderDialog({ account: tencentAccount })
+
+    expect(screen.getByLabelText(/^区域/)).toHaveTextContent('华东-上海')
+    expect(screen.queryByLabelText('Endpoint')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
+  })
+
   it('shows endpoint and path-style fields for s3-compatible provider', () => {
     const s3Account: AccountPublic = {
       ...existingAccount,

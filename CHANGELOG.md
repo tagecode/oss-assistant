@@ -10,6 +10,7 @@
 ### Added
 
 - **S3 兼容服务的 Path-style 开关**：账户表单新增「使用 Path-style 访问」，MinIO 等必须使用 path-style 寻址的服务可直接配置
+- **腾讯云 COS 服务商**：新增 SecretId/SecretKey 账户接入，支持连接测试、存储桶/对象浏览、上传（大文件分片与断点续传）、下载和批量删除；存储桶名需包含 APPID，区域从桶列表自动识别
 
 ### Changed
 

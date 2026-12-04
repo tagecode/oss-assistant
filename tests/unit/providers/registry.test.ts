@@ -4,6 +4,7 @@ import { createProvider, createProviderRegistry } from '../../../src/main/provid
 import { AliyunOssProvider } from '../../../src/main/providers/aliyun-oss-provider'
 import { QiniuProvider } from '../../../src/main/providers/qiniu-provider'
 import { S3Provider } from '../../../src/main/providers/s3-provider'
+import { TencentCosProvider } from '../../../src/main/providers/tencent-cos-provider'
 
 describe('provider registry', () => {
   it('creates one implementation for every declared provider id', () => {
@@ -12,12 +13,14 @@ describe('provider registry', () => {
     expect(Object.keys(registry).sort()).toEqual([...STORAGE_PROVIDER_IDS].sort())
     expect(registry.qiniu).toBeInstanceOf(QiniuProvider)
     expect(registry['aliyun-oss']).toBeInstanceOf(AliyunOssProvider)
+    expect(registry['tencent-cos']).toBeInstanceOf(TencentCosProvider)
     expect(registry['aws-s3']).toBeInstanceOf(S3Provider)
     expect(registry['s3-compatible']).toBeInstanceOf(S3Provider)
   })
 
   it('creates a provider by id', () => {
     expect(createProvider('qiniu')).toBeInstanceOf(QiniuProvider)
+    expect(createProvider('tencent-cos')).toBeInstanceOf(TencentCosProvider)
     expect(createProvider('s3-compatible')).toBeInstanceOf(S3Provider)
   })
 
