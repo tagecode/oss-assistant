@@ -5,12 +5,13 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.3.0] - 2026-12-04
 
 ### Fixed
 
 - **七牛云下载兼容性**：当空间未绑定下载域名，或 CDN 域名返回 404 时，自动回退到七牛 S3 兼容端点下载，避免“能上传、能列对象，但下载失败”
 - **七牛云桶区域自动识别**：账户区域与空间实际区域不一致时，自动从空间信息读取真实区域，上传、下载、列对象和删除不再报 `The bucket region not match with the service region`；同类错误也会显示中文提示
+- **任务中心与账户列表可用性**：长文件名不再把成功/失败徽标挤出面板；选中态改为直角 + 3px 主题色左边框；账户操作按钮远离边缘；传输错误统一显示中文提示
 
 ### Added
 
@@ -124,7 +125,7 @@
 - Access Key 与 Secret 不以明文写入本地持久化文件
 - 诊断日志与错误提示经过脱敏处理，不包含明文密钥
 
-[Unreleased]: https://github.com/tagecode/oss-assistant/compare/v1.2.0...HEAD
+[1.3.0]: https://github.com/tagecode/oss-assistant/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tagecode/oss-assistant/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/tagecode/oss-assistant/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/tagecode/oss-assistant/compare/v1.1.0...v1.1.1

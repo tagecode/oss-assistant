@@ -9,7 +9,7 @@ A cross-platform desktop app for object storage management. Manage accounts, buc
 
 ## Features
 
-- **Multi-cloud in one app** — Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS, AWS S3, S3-compatible storage
+- **Multi-cloud in one app** — Qiniu Kodo, Alibaba Cloud OSS, Tencent Cloud COS, Huawei Cloud OBS, Baidu Cloud BOS, Volcengine TOS, Kingsoft Cloud KS3, NetEase Cloud NOS, Upyun USS, China Mobile Ecloud EOS, JD Cloud OSS, UCloud US3, AWS S3, S3-compatible storage
 - **Account management** — Add, edit, and remove accounts; connection test; credentials encrypted locally
 - **File browser** — Bucket list, folder navigation, breadcrumbs, virtual scrolling for large directories
 - **File transfers** — Upload (including drag-and-drop), download, delete; multi-select and context menu. Large files upload in parts and resume from the last completed part, with exponential backoff on throttling and network errors
@@ -32,9 +32,9 @@ Get installers for your platform from [Releases](https://github.com/tagecode/oss
 
 | Platform | Example filename                          |
 | -------- | ----------------------------------------- |
-| Windows  | `oss-assistant-v1.2.0-win-x64-setup.exe`  |
-| macOS    | `oss-assistant-v1.2.0-mac-arm64.dmg`      |
-| Linux    | `oss-assistant-v1.2.0-linux-x64.AppImage` |
+| Windows  | `oss-assistant-v1.3.0-win-x64-setup.exe`  |
+| macOS    | `oss-assistant-v1.3.0-mac-arm64.dmg`      |
+| Linux    | `oss-assistant-v1.3.0-linux-x64.AppImage` |
 
 > **Unsigned builds**: Release packages are not code-signed or notarized. On macOS, allow the app in **System Settings → Privacy & Security** on first launch; Windows may show a SmartScreen warning. The app never downloads or installs updates silently, so download and install the new package manually from Releases. See the [unsigned build notice](docs/UNSIGNED_BUILD.en.md).
 

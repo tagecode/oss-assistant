@@ -29,6 +29,7 @@
 - [ ] 大文件上传中途取消，任务立即变为「已取消」，远端无残留分片
 - [ ] 断网后上传失败，恢复网络点「重试」从已传分片继续，而不是从头开始
 - [ ] 任务中心按状态筛选（成功/失败/进行中）结果正确
+- [ ] 用腾讯云 COS 账户完成连接测试、上传/下载冒烟（原生 SDK 路径）
 - [ ] 下载单文件，进度条正常
 - [ ] 下载默认落到上次使用的目录，按住 `Shift` 点击「下载」可重新选择目录
 - [ ] 删除文件，二次确认生效
@@ -82,7 +83,7 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 # 无头 Linux：bash scripts/ci-run-e2e.sh
 ```
 
-- [ ] CI 的 E2E 步骤通过（9 个 spec）
+- [ ] CI 的 E2E 步骤通过（12 个 spec）
 - [ ] 若 E2E 失败，下载构建产物中的 `e2e-report`（含 trace 与 HTML 报告）定位问题
 
 ## GitHub Actions
@@ -97,7 +98,7 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 - [ ] `docs/USER_GUIDE.md` 与版本功能一致
 - [ ] GitHub Release 包含自动更新元数据（`latest.yml` / `latest-mac.yml` / `latest-linux.yml` / `latest-linux-arm64.yml` 及 `.blockmap`）
 - [ ] `latest-mac.yml` 同时包含 x64 与 arm64 产物；Linux 各架构有对应 yml，且条目指向本架构安装包
-- [ ] `Build & Release` 的 **Ubuntu 22.04 smoke** 通过（安装 `.deb`、`ldd` 无缺失库、`xvfb-run` 启动输出版本）
+- [ ] `Build & Release` 的 **Ubuntu 22.04 smoke** 通过（安装 `.deb`、`ldd` 无缺失库、`xvfb-run` 启动并保持运行）
 - [ ] `electron-builder.yml` 中 `publish` 指向 `tagecode/oss-assistant`
 
 ## 回滚预案
