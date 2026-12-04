@@ -27,6 +27,8 @@ export interface ProviderDescriptor {
   pathStyleAccess: ProviderField
   /** 是否走 S3 协议（含 AWS S3 与兼容实现）。 */
   s3Compatible: boolean
+  /** 内置 S3 兼容厂商的端点模板，`{region}` 会被账户区域替换。 */
+  s3EndpointPattern?: string
 }
 
 const QINIU_REGIONS: ProviderRegion[] = [
@@ -84,6 +86,38 @@ const TENCENT_COS_REGIONS: ProviderRegion[] = [
   { value: 'sa-saopaulo', label: { zh: '巴西-圣保罗', en: 'Brazil - São Paulo' } }
 ]
 
+const HUAWEI_OBS_REGIONS: ProviderRegion[] = [
+  { value: 'cn-north-4', label: { zh: '华北-北京四', en: 'North China - Beijing 4' } },
+  { value: 'cn-north-1', label: { zh: '华北-北京一', en: 'North China - Beijing 1' } },
+  { value: 'cn-east-3', label: { zh: '华东-上海一', en: 'East China - Shanghai 1' } },
+  { value: 'cn-east-2', label: { zh: '华东-上海二', en: 'East China - Shanghai 2' } },
+  { value: 'cn-south-1', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'cn-southwest-2', label: { zh: '西南-贵阳', en: 'Southwest China - Guiyang' } },
+  { value: 'ap-southeast-1', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'ap-southeast-2', label: { zh: '亚太-曼谷', en: 'Asia Pacific - Bangkok' } },
+  { value: 'ap-southeast-3', label: { zh: '亚太-新加坡', en: 'Asia Pacific - Singapore' } },
+  { value: 'ap-northeast-1', label: { zh: '亚太-东京', en: 'Asia Pacific - Tokyo' } }
+]
+
+const BAIDU_BOS_REGIONS: ProviderRegion[] = [
+  { value: 'bj', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'gz', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'su', label: { zh: '华东-苏州', en: 'East China - Suzhou' } },
+  { value: 'bd', label: { zh: '华北-保定', en: 'North China - Baoding' } },
+  { value: 'hkg', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'sin', label: { zh: '新加坡', en: 'Singapore' } },
+  { value: 'fwh', label: { zh: '金融-武汉', en: 'Finance - Wuhan' } },
+  { value: 'fsh', label: { zh: '金融-上海', en: 'Finance - Shanghai' } }
+]
+
+const VOLCENGINE_TOS_REGIONS: ProviderRegion[] = [
+  { value: 'cn-beijing', label: { zh: '华北-北京', en: 'North China - Beijing' } },
+  { value: 'cn-guangzhou', label: { zh: '华南-广州', en: 'South China - Guangzhou' } },
+  { value: 'cn-shanghai', label: { zh: '华东-上海', en: 'East China - Shanghai' } },
+  { value: 'cn-hongkong', label: { zh: '中国香港', en: 'Hong Kong' } },
+  { value: 'ap-southeast-1', label: { zh: '亚太-新加坡', en: 'Asia Pacific - Singapore' } }
+]
+
 const AWS_REGIONS: ProviderRegion[] = [
   { value: 'us-east-1', label: { zh: '美国东部-弗吉尼亚', en: 'US East (N. Virginia)' } },
   { value: 'us-east-2', label: { zh: '美国东部-俄亥俄', en: 'US East (Ohio)' } },
@@ -132,6 +166,42 @@ export const PROVIDERS: Record<StorageProvider, ProviderDescriptor> = {
     bucketDomain: { visible: false, required: false },
     pathStyleAccess: { visible: false, required: false },
     s3Compatible: false
+  },
+  'huawei-obs': {
+    id: 'huawei-obs',
+    labelKey: 'providerHuaweiObs',
+    guideFieldsKey: 'guideHuaweiFields',
+    regions: HUAWEI_OBS_REGIONS,
+    defaultRegion: 'cn-north-4',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://obs.{region}.myhuaweicloud.com'
+  },
+  'baidu-bos': {
+    id: 'baidu-bos',
+    labelKey: 'providerBaiduBos',
+    guideFieldsKey: 'guideBaiduFields',
+    regions: BAIDU_BOS_REGIONS,
+    defaultRegion: 'bj',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://s3.{region}.bcebos.com'
+  },
+  'volcengine-tos': {
+    id: 'volcengine-tos',
+    labelKey: 'providerVolcengineTos',
+    guideFieldsKey: 'guideVolcengineFields',
+    regions: VOLCENGINE_TOS_REGIONS,
+    defaultRegion: 'cn-beijing',
+    endpoint: { visible: false, required: false },
+    bucketDomain: { visible: false, required: false },
+    pathStyleAccess: { visible: false, required: false },
+    s3Compatible: true,
+    s3EndpointPattern: 'https://tos-s3-{region}.volces.com'
   },
   'aws-s3': {
     id: 'aws-s3',

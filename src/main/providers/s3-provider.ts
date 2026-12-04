@@ -41,6 +41,7 @@ import {
   normalizeAwsBucketRegion
 } from './s3-aws-utils'
 import { parseS3BucketGrants } from './bucket-access'
+import { getProviderDescriptor } from '../../shared/providers'
 import { mapError } from './provider-errors'
 
 /** uploadId 已被服务端回收或分片列表损坏时，重新发起一次分片上传。 */
@@ -63,7 +64,11 @@ export class S3Provider implements StorageProvider {
     }
 
     const endpoint = credentials.endpoint?.trim()
-    return endpoint || undefined
+    if (endpoint) return endpoint
+
+    const pattern = getProviderDescriptor(credentials.provider ?? 's3-compatible').s3EndpointPattern
+    if (!pattern || !credentials.region) return undefined
+    return pattern.replace('{region}', credentials.region)
   }
 
   private createClient(credentials: ProviderCredentials, regionOverride?: string): S3Client {

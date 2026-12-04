@@ -4,13 +4,17 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import type { ProviderCredentials } from '../../../src/main/providers/base-provider'
 
-const { sendMock } = vi.hoisted(() => ({
-  sendMock: vi.fn()
+const { sendMock, clientConfigs } = vi.hoisted(() => ({
+  sendMock: vi.fn(),
+  clientConfigs: [] as Array<Record<string, unknown>>
 }))
 
 vi.mock('@aws-sdk/client-s3', () => ({
   S3Client: class MockS3Client {
     send = sendMock
+    constructor(config: Record<string, unknown>) {
+      clientConfigs.push(config)
+    }
   },
   ListBucketsCommand: class ListBucketsCommand {
     constructor(public input: unknown) {}
@@ -63,6 +67,45 @@ const awsCredentials: ProviderCredentials = {
 describe('S3Provider', () => {
   beforeEach(() => {
     sendMock.mockReset()
+    clientConfigs.length = 0
+  })
+
+  it('derives built-in S3 endpoint from the provider region', async () => {
+    sendMock.mockResolvedValueOnce({ Buckets: [] })
+
+    const provider = new S3Provider()
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'huawei-obs',
+      region: 'cn-north-4',
+      pathStyleAccess: false
+    })
+
+    expect(clientConfigs[0]?.endpoint).toBe('https://obs.cn-north-4.myhuaweicloud.com')
+  })
+
+  it('derives endpoints for built-in S3-compatible vendors', async () => {
+    sendMock.mockResolvedValue({ Buckets: [] })
+    const provider = new S3Provider()
+
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'baidu-bos',
+      region: 'bj'
+    })
+    await provider.listBuckets({
+      accessKeyId: 'AK',
+      secretKey: 'SK',
+      provider: 'volcengine-tos',
+      region: 'cn-beijing'
+    })
+
+    expect(clientConfigs.map((config) => config.endpoint)).toEqual([
+      'https://s3.bj.bcebos.com',
+      'https://tos-s3-cn-beijing.volces.com'
+    ])
   })
 
   it('uses HeadBucket region before listing objects for AWS S3', async () => {

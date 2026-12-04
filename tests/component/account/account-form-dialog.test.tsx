@@ -212,6 +212,23 @@ describe('AccountFormDialog', () => {
     expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
   })
 
+  it('shows Huawei OBS region and hides S3-only fields', () => {
+    const huaweiAccount: AccountPublic = {
+      ...existingAccount,
+      id: 'acc-obs',
+      name: '华为云 OBS',
+      provider: 'huawei-obs',
+      region: 'cn-east-3',
+      bucketDomain: undefined
+    }
+    renderDialog({ account: huaweiAccount })
+
+    expect(screen.getByLabelText(/^区域/)).toHaveTextContent('华东-上海一')
+    expect(screen.queryByLabelText('Endpoint')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Bucket 域名/)).not.toBeInTheDocument()
+    expect(screen.queryByTestId('account-path-style')).not.toBeInTheDocument()
+  })
+
   it('shows endpoint and path-style fields for s3-compatible provider', () => {
     const s3Account: AccountPublic = {
       ...existingAccount,

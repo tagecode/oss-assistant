@@ -16,6 +16,9 @@ const PROVIDER_FACTORIES: Record<StorageProvider, ProviderFactory> = {
   qiniu: () => new QiniuProvider(),
   'aliyun-oss': () => new AliyunOssProvider(),
   'tencent-cos': () => new TencentCosProvider(),
+  'huawei-obs': () => new S3Provider(),
+  'baidu-bos': () => new S3Provider(),
+  'volcengine-tos': () => new S3Provider(),
   'aws-s3': () => new S3Provider(),
   's3-compatible': () => new S3Provider()
 }

@@ -14,6 +14,9 @@ describe('provider registry', () => {
     expect(registry.qiniu).toBeInstanceOf(QiniuProvider)
     expect(registry['aliyun-oss']).toBeInstanceOf(AliyunOssProvider)
     expect(registry['tencent-cos']).toBeInstanceOf(TencentCosProvider)
+    expect(registry['huawei-obs']).toBeInstanceOf(S3Provider)
+    expect(registry['baidu-bos']).toBeInstanceOf(S3Provider)
+    expect(registry['volcengine-tos']).toBeInstanceOf(S3Provider)
     expect(registry['aws-s3']).toBeInstanceOf(S3Provider)
     expect(registry['s3-compatible']).toBeInstanceOf(S3Provider)
   })
@@ -21,6 +24,7 @@ describe('provider registry', () => {
   it('creates a provider by id', () => {
     expect(createProvider('qiniu')).toBeInstanceOf(QiniuProvider)
     expect(createProvider('tencent-cos')).toBeInstanceOf(TencentCosProvider)
+    expect(createProvider('huawei-obs')).toBeInstanceOf(S3Provider)
     expect(createProvider('s3-compatible')).toBeInstanceOf(S3Provider)
   })
 

@@ -26,6 +26,14 @@ describe('provider catalog', () => {
     expect(getProviderDescriptor('tencent-cos').bucketDomain.visible).toBe(false)
     expect(getProviderDescriptor('tencent-cos').defaultRegion).toBe('ap-guangzhou')
     expect(getProviderDescriptor('aws-s3').endpoint.visible).toBe(false)
+    expect(getProviderDescriptor('huawei-obs').s3EndpointPattern).toBe(
+      'https://obs.{region}.myhuaweicloud.com'
+    )
+    expect(getProviderDescriptor('baidu-bos').defaultRegion).toBe('bj')
+    expect(getProviderDescriptor('volcengine-tos').defaultRegion).toBe('cn-beijing')
+    expect(getProviderDescriptor('huawei-obs').endpoint.visible).toBe(false)
+    expect(getProviderDescriptor('baidu-bos').bucketDomain.visible).toBe(false)
+    expect(getProviderDescriptor('volcengine-tos').pathStyleAccess.visible).toBe(false)
     expect(getProviderDescriptor('s3-compatible').endpoint).toEqual({
       visible: true,
       required: true
