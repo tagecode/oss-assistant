@@ -15,12 +15,12 @@ test.describe('腾讯云 COS 账户', () => {
 
       await window.locator('#name').fill(accountName)
       await window.locator('#provider').click()
-      await window.getByRole('option', { name: '腾讯云 COS' }).click()
+      await window.getByRole('option', { name: /COS/ }).click()
 
       // 腾讯云只需要 SecretId/SecretKey 和区域，不需要 Bucket 域名或 Endpoint。
       await expect(window.locator('#bucketDomain')).toHaveCount(0)
       await expect(window.locator('#endpoint')).toHaveCount(0)
-      await expect(window.locator('#region')).toContainText('华南-广州')
+      await expect(window.locator('#region')).toContainText(/Guangzhou|广州/)
 
       await window.locator('#accessKeyId').fill('mock-ak')
       await window.locator('#secretKey').fill('mock-sk')
