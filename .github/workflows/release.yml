@@ -148,10 +148,10 @@ jobs:
 
             | 平台 | 架构 | 格式 | 文件示例 |
             |------|------|------|----------|
-            | macOS | arm64 | `.dmg` / `.zip` | `oss-assistant-v{version}-mac-arm64.dmg` |
-            | macOS | x64 | `.dmg` / `.zip` | `oss-assistant-v{version}-mac-x64.dmg`（Apple Silicon runner 交叉编译） |
-            | Windows | x64 | `.exe` (NSIS) | `oss-assistant-v{version}-win-x64-setup.exe` |
-            | Linux | x64 / arm64 | `.AppImage` / `.deb` | `oss-assistant-v{version}-linux-x64.AppImage`、`oss-assistant-v{version}-linux-arm64.deb` |
+            | macOS | arm64 | `.dmg` / `.zip` | `oss-assistant-${{ github.ref_name }}-mac-arm64.dmg` |
+            | macOS | x64 | `.dmg` / `.zip` | `oss-assistant-${{ github.ref_name }}-mac-x64.dmg`（Apple Silicon runner 交叉编译） |
+            | Windows | x64 | `.exe` (NSIS) | `oss-assistant-${{ github.ref_name }}-win-x64-setup.exe` |
+            | Linux | x64 / arm64 | `.AppImage` / `.deb` | `oss-assistant-${{ github.ref_name }}-linux-x86_64.AppImage`、`oss-assistant-${{ github.ref_name }}-linux-arm64.deb` |
 
             当前为**未签名**构建：macOS 首次打开需在「系统设置 → 隐私与安全性」中点击「仍要打开」，Windows 可能触发 SmartScreen「更多信息 → 仍要运行」。未签名构建的 macOS 自动更新可能失败，此时请手动下载 `.dmg` 覆盖安装。
 
