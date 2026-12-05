@@ -27,10 +27,54 @@ import {
 /** 七牛 SDK 暴露的断点记录器内部能力（类型定义里没有声明同步读写方法）。 */
 interface QiniuResumeRecorder {
   getSync(key: string): { etags?: { partNumber: number }[]; uploadId?: string } | null
+  setSync(key: string, value: unknown): void
   deleteSync(key: string): void
 }
 
-const QINIU_RESUME_DIR = join(tmpdir(), 'oss-assistant-qiniu-resume')
+/**
+ * 断点记录的存放目录。默认系统临时目录，应用启动时会切到用户数据目录：
+ * 部分 Windows 机器的 Temp 目录权限异常，写入既可能失败也可能卡住很久，
+ * 而断点记录只是加速续传的辅助数据，不能影响上传本身。
+ */
+let resumeBaseDirectory = join(tmpdir(), 'oss-assistant-qiniu-resume')
+
+export function setQiniuResumeDirectory(directory: string): void {
+  resumeBaseDirectory = directory
+}
+
+function createResumeRecorder(directory: string): QiniuResumeRecorder | null {
+  let recorder: QiniuResumeRecorder
+  try {
+    recorder = qiniu.resume_up.createResumeRecorderSync(directory) as unknown as QiniuResumeRecorder
+  } catch {
+    return null
+  }
+
+  // 所有读写都包一层：磁盘异常时退化成「没有断点记录」，不能中断上传。
+  return {
+    getSync: (key) => {
+      try {
+        return recorder.getSync(key)
+      } catch {
+        return null
+      }
+    },
+    setSync: (key, value) => {
+      try {
+        recorder.setSync(key, value)
+      } catch {
+        // 忽略：本次上传继续，只是失去断点续传能力。
+      }
+    },
+    deleteSync: (key) => {
+      try {
+        recorder.deleteSync(key)
+      } catch {
+        // 忽略：残留记录会在下一次同 key 上传时被覆盖。
+      }
+    }
+  }
+}
 
 const QINIU_S3_REGION: Record<string, string> = {
   z0: 'cn-east-1',
@@ -253,22 +297,16 @@ export class QiniuProvider implements StorageProvider {
         ? options.checkpoint
         : undefined
 
-    const resumeDir = previous?.resumeDir ?? QINIU_RESUME_DIR
+    const resumeDir = previous?.resumeDir ?? resumeBaseDirectory
     const resumeKey = previous?.resumeKey ?? randomUUID()
     const partSize = previous?.partSize ?? resolvePartSize(options.total, QINIU_PART_SIZE_BYTES)
-    const recorder = qiniu.resume_up.createResumeRecorderSync(
-      resumeDir
-    ) as unknown as QiniuResumeRecorder
+    const recorder = createResumeRecorder(resumeDir)
 
-    if (previous?.resumeKey && previous.resumeKey !== resumeKey) {
-      try {
-        recorder.deleteSync(previous.resumeKey)
-      } catch {
-        // 旧记录清理失败不影响新上传。
-      }
+    if (recorder && previous?.resumeKey && previous.resumeKey !== resumeKey) {
+      recorder.deleteSync(previous.resumeKey)
     }
 
-    const completedParts = recorder.getSync(resumeKey)?.etags?.length ?? 0
+    const completedParts = recorder?.getSync(resumeKey)?.etags?.length ?? 0
     const resumedBytes = Math.min(completedParts * partSize, options.total)
 
     options.onCheckpoint?.({
@@ -315,19 +353,11 @@ export class QiniuProvider implements StorageProvider {
       }
 
       options.onProgress?.(calcProgress(options.total, options.total, options.startTime))
-      try {
-        recorder.deleteSync(resumeKey)
-      } catch {
-        // 记录已由 SDK 删除或目录只读，忽略。
-      }
+      recorder?.deleteSync(resumeKey)
     } catch (error) {
       readStream.destroy()
       if (options.signal?.aborted) {
-        try {
-          recorder.deleteSync(resumeKey)
-        } catch {
-          // 清理失败时残留记录会在下次同 key 上传时被复用，不影响正确性。
-        }
+        recorder?.deleteSync(resumeKey)
       }
       throw error
     }

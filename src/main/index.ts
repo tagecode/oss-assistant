@@ -12,6 +12,8 @@ import { E2eMockProvider, isE2eMockMode } from './providers/e2e-mock-provider'
 import { createProviderRegistry } from './providers/registry'
 import { STORAGE_PROVIDER_IDS } from '../shared/types/storage'
 import { registerIpcHandlers } from './ipc/register-ipc'
+import { setQiniuResumeDirectory } from './providers/qiniu-provider'
+import { join } from 'path'
 
 let servicesInitialized = false
 let updateService: UpdateService | null = null
@@ -50,6 +52,9 @@ function initServices(): void {
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.oss-assistant.app')
   initServices()
+
+  // 断点记录放在用户数据目录，系统临时目录在部分 Windows 机器上不可写。
+  setQiniuResumeDirectory(join(app.getPath('userData'), 'qiniu-resume'))
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)

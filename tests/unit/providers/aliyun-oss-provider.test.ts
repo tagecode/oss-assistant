@@ -189,6 +189,40 @@ describe('AliyunOssProvider', () => {
     expect(lastCheckpoint.parts).toHaveLength(3)
   })
 
+  it('keeps the known parts when ali-oss reports completion without a checkpoint', async () => {
+    const filePath = writeLargeFile('large.bin', 17 * 1024 * 1024)
+    mocks.multipartUploadMock.mockImplementation(
+      async (
+        _key: string,
+        _file: string,
+        options: {
+          partSize: number
+          progress: (fraction: number, checkpoint: unknown) => void
+        }
+      ) => {
+        options.progress(0, {
+          uploadId: 'upload-1',
+          doneParts: [{ number: 0, etag: '"e0"' }],
+          partSize: options.partSize
+        })
+        // ali-oss 在完成分片合并时就是传入 null（见 lib/common/multipart.js）。
+        options.progress(1, null)
+        return {}
+      }
+    )
+
+    const provider = new AliyunOssProvider()
+    const onCheckpoint = vi.fn()
+
+    await expect(
+      provider.uploadObject(credentials, 'my-bucket', 'large.bin', filePath, { onCheckpoint })
+    ).resolves.toBeUndefined()
+
+    const lastCheckpoint = onCheckpoint.mock.calls.at(-1)?.[0]
+    expect(lastCheckpoint).toMatchObject({ uploadId: 'upload-1' })
+    expect(lastCheckpoint.parts).toEqual([{ partNumber: 0, etag: '"e0"' }])
+  })
+
   it('resumes multipart upload with the persisted checkpoint', async () => {
     const filePath = writeLargeFile('large.bin', 17 * 1024 * 1024)
     mocks.multipartUploadMock.mockResolvedValue({})

@@ -211,6 +211,7 @@ export class AliyunOssProvider implements StorageProvider {
 
     const partSize = previous?.partSize ?? resolvePartSize(options.total, MULTIPART_PART_SIZE_BYTES)
     let uploadId = previous?.uploadId
+    let knownParts = previous?.parts ?? []
 
     const checkpoint =
       previous?.uploadId && previous.parts
@@ -238,7 +239,7 @@ export class AliyunOssProvider implements StorageProvider {
       options.onCheckpoint?.({
         partSize,
         uploadId,
-        parts: previous?.parts,
+        parts: knownParts,
         fileSize: options.fileSize,
         fileMtimeMs: options.fileMtimeMs
       })
@@ -247,9 +248,13 @@ export class AliyunOssProvider implements StorageProvider {
     const multipartOptions = {
       partSize,
       ...(checkpoint ? { checkpoint } : {}),
-      progress: (fraction: number, sdkCheckpoint: AliyunMultipartCheckpoint) => {
-        if (sdkCheckpoint.uploadId) uploadId = sdkCheckpoint.uploadId
-        const doneParts = sdkCheckpoint.doneParts
+      progress: (fraction: number, sdkCheckpoint: AliyunMultipartCheckpoint | null) => {
+        if (sdkCheckpoint?.uploadId) uploadId = sdkCheckpoint.uploadId
+        // ali-oss 完成时会用 progress(1, null) 通知，此时要沿用已知的分片记录。
+        const doneParts = sdkCheckpoint?.doneParts
+        if (doneParts) {
+          knownParts = doneParts.map((part) => ({ partNumber: part.number, etag: part.etag }))
+        }
         let transferred = fraction * options.total
         if (doneParts) {
           transferred = 0
@@ -264,10 +269,7 @@ export class AliyunOssProvider implements StorageProvider {
           options.onCheckpoint?.({
             partSize,
             uploadId,
-            parts: (doneParts ?? []).map((part) => ({
-              partNumber: part.number,
-              etag: part.etag
-            })),
+            parts: knownParts,
             fileSize: options.fileSize,
             fileMtimeMs: options.fileMtimeMs
           })

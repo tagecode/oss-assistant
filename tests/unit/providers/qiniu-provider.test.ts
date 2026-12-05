@@ -9,13 +9,19 @@ const s3ClientConfigs = vi.hoisted(() => [] as Array<{ region?: string }>)
 const listPrefixMock = vi.fn()
 const listBucketMock = vi.fn()
 const getBucketInfoMock = vi.fn()
-const { resumePutStreamMock, recorderGetSyncMock, recorderDeleteSyncMock, putExtraCreateMock } =
-  vi.hoisted(() => ({
-    resumePutStreamMock: vi.fn(),
-    recorderGetSyncMock: vi.fn(),
-    recorderDeleteSyncMock: vi.fn(),
-    putExtraCreateMock: vi.fn()
-  }))
+const {
+  resumePutStreamMock,
+  recorderGetSyncMock,
+  recorderSetSyncMock,
+  recorderDeleteSyncMock,
+  putExtraCreateMock
+} = vi.hoisted(() => ({
+  resumePutStreamMock: vi.fn(),
+  recorderGetSyncMock: vi.fn(),
+  recorderSetSyncMock: vi.fn(),
+  recorderDeleteSyncMock: vi.fn(),
+  putExtraCreateMock: vi.fn()
+}))
 
 vi.mock('@aws-sdk/client-s3', () => ({
   S3Client: class {
@@ -79,6 +85,7 @@ vi.mock('qiniu', () => {
       PutExtra: { create: putExtraCreateMock },
       createResumeRecorderSync: () => ({
         getSync: recorderGetSyncMock,
+        setSync: recorderSetSyncMock,
         deleteSync: recorderDeleteSyncMock
       })
     }
@@ -96,6 +103,9 @@ describe('QiniuProvider', () => {
     listBucketMock.mockReset()
     listPrefixMock.mockReset()
     getBucketInfoMock.mockReset()
+    recorderGetSyncMock.mockReset()
+    recorderSetSyncMock.mockReset()
+    recorderDeleteSyncMock.mockReset()
   })
 
   it('lists buckets with public/private access', async () => {
@@ -200,6 +210,53 @@ describe('QiniuProvider', () => {
     expect(checkpoint).toMatchObject({ partSize: 4 * 1024 * 1024 })
     expect(checkpoint.resumeKey).toEqual(expect.any(String))
     expect(recorderDeleteSyncMock).toHaveBeenCalledWith(checkpoint.resumeKey)
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ progressPercent: 100 }))
+  })
+
+  it('keeps uploading when the resume record store is unavailable', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'oss-assistant-qiniu-'))
+    const filePath = join(dir, 'large.bin')
+    writeFileSync(filePath, Buffer.alloc(9 * 1024 * 1024, 2))
+
+    // 模拟系统临时目录不可写：读写断点记录都抛错，上传本身必须继续。
+    recorderGetSyncMock.mockImplementation(() => {
+      throw new Error('EPERM: operation not permitted')
+    })
+    recorderSetSyncMock.mockImplementation(() => {
+      throw new Error('EPERM: operation not permitted')
+    })
+    recorderDeleteSyncMock.mockImplementation(() => {
+      throw new Error('EPERM: operation not permitted')
+    })
+    putExtraCreateMock.mockImplementation(
+      (
+        _fname: string | undefined,
+        _params: unknown,
+        _mime: string | undefined,
+        _record: string | undefined,
+        progressCallback: (uploaded: number) => void,
+        partSize: number
+      ) => ({ progressCallback, partSize })
+    )
+    resumePutStreamMock.mockImplementation(
+      async (
+        _token: string,
+        _key: string,
+        _stream: unknown,
+        total: number,
+        extra: { progressCallback: (uploaded: number) => void }
+      ) => {
+        extra.progressCallback(total)
+        return { ok: () => true }
+      }
+    )
+
+    const provider = new QiniuProvider()
+    const onProgress = vi.fn()
+
+    await expect(
+      provider.uploadObject(credentials, 'assets', 'large.bin', filePath, { onProgress })
+    ).resolves.toBeUndefined()
     expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ progressPercent: 100 }))
   })
 
