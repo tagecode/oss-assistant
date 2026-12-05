@@ -54,9 +54,9 @@ Supported providers:
 
 ### 4. Upload files
 
-- Click **Upload** on the toolbar to pick local files
-- Or drag files into the file list area
-- Track progress in the bottom status bar and the task center
+- Click **Upload** on the toolbar to pick local files, or drag files into the file list area
+- A **Choose upload location** dialog appears first: it defaults to the folder you are browsing, and you can type any remote path (leave it empty for the bucket root) before the upload starts
+- Track progress in the bottom status bar and the task center; when you upload several files at once, the task center also shows the overall progress of that batch
 
 ### 5. Download files
 
@@ -95,6 +95,7 @@ Open or close the task center sidebar in either way:
 In the task center you can:
 
 - View upload/download progress, speed, and estimated time remaining
+- See overall progress for batches (files created by one action), with the completed count and combined percentage
 - See task status: queued, running, success, failed, cancelled
 - Cancel running tasks
 - Retry failed tasks

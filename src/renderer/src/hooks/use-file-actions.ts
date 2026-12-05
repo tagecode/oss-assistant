@@ -31,12 +31,17 @@ export function useFileActions({ objects, onDeleteRequest }: UseFileActionsOptio
   downloadConflictOpen: boolean
   setDownloadConflictOpen: (open: boolean) => void
   handleDownloadConflictConfirm: (actions: Record<string, DownloadConflictAction>) => Promise<void>
+  uploadTargetOpen: boolean
+  uploadTargetFileCount: number
+  setUploadTargetOpen: (open: boolean) => void
+  confirmUploadTarget: (prefix: string) => Promise<void>
 } {
   const store = useAppStore()
   const { tr } = useI18n()
   const [downloadConflicts, setDownloadConflicts] = useState<DownloadConflictItem[]>([])
   const [downloadConflictOpen, setDownloadConflictOpen] = useState(false)
   const [pendingDownload, setPendingDownload] = useState<PendingDownload | null>(null)
+  const [pendingUploadPaths, setPendingUploadPaths] = useState<string[] | null>(null)
 
   const startDownload = useCallback(
     async (accountId: string, bucket: string, items: { key: string; localPath: string }[]) => {
@@ -49,8 +54,8 @@ export function useFileActions({ objects, onDeleteRequest }: UseFileActionsOptio
     [store, tr]
   )
 
-  const uploadFiles = useCallback(
-    async (localPaths: string[]) => {
+  const startUpload = useCallback(
+    async (prefix: string, localPaths: string[]) => {
       if (!store.selectedAccountId || !store.selectedBucket) {
         toast.error(tr('selectAccountBucket'))
         return
@@ -59,7 +64,7 @@ export function useFileActions({ objects, onDeleteRequest }: UseFileActionsOptio
       await window.api.createUpload({
         accountId: store.selectedAccountId,
         bucket: store.selectedBucket,
-        prefix: store.currentPrefix,
+        prefix,
         localPaths
       })
       store.setTransferCenterOpen(true)
@@ -68,16 +73,40 @@ export function useFileActions({ objects, onDeleteRequest }: UseFileActionsOptio
     [store, tr]
   )
 
+  const requestUpload = useCallback(
+    (localPaths: string[]) => {
+      if (!store.selectedAccountId || !store.selectedBucket) {
+        toast.error(tr('selectAccountBucket'))
+        return
+      }
+      if (localPaths.length === 0) return
+      setPendingUploadPaths(localPaths)
+    },
+    [store.selectedAccountId, store.selectedBucket, tr]
+  )
+
   const handleUpload = useCallback(async () => {
-    const files = await window.api.selectFiles()
-    await uploadFiles(files)
-  }, [uploadFiles])
+    requestUpload(await window.api.selectFiles())
+  }, [requestUpload])
 
   const handleUploadPaths = useCallback(
     async (paths: string[]) => {
-      await uploadFiles(paths)
+      requestUpload(paths)
     },
-    [uploadFiles]
+    [requestUpload]
+  )
+
+  const setUploadTargetOpen = useCallback((open: boolean) => {
+    if (!open) setPendingUploadPaths(null)
+  }, [])
+
+  const confirmUploadTarget = useCallback(
+    async (prefix: string) => {
+      const paths = pendingUploadPaths
+      setPendingUploadPaths(null)
+      if (paths) await startUpload(prefix, paths)
+    },
+    [pendingUploadPaths, startUpload]
   )
 
   const handleDownload = useCallback(
@@ -182,6 +211,10 @@ export function useFileActions({ objects, onDeleteRequest }: UseFileActionsOptio
     downloadConflicts,
     downloadConflictOpen,
     setDownloadConflictOpen,
-    handleDownloadConflictConfirm
+    handleDownloadConflictConfirm,
+    uploadTargetOpen: pendingUploadPaths !== null,
+    uploadTargetFileCount: pendingUploadPaths?.length ?? 0,
+    setUploadTargetOpen,
+    confirmUploadTarget
   }
 }

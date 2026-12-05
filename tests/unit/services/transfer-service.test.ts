@@ -62,6 +62,28 @@ describe('TransferService', () => {
     })
   })
 
+  it('groups files created by one action into a batch', () => {
+    const [first, second] = transferService.createUploadTasks({
+      accountId,
+      bucket: 'demo',
+      prefix: 'photos/',
+      localPaths: ['C:/tmp/a.png', 'C:/tmp/b.png']
+    })
+
+    expect(first.batchId).toBeTruthy()
+    expect(second.batchId).toBe(first.batchId)
+
+    const [third] = transferService.createUploadTasks({
+      accountId,
+      bucket: 'demo',
+      prefix: 'photos/',
+      localPaths: ['C:/tmp/c.png']
+    })
+
+    expect(third.batchId).toBeTruthy()
+    expect(third.batchId).not.toBe(first.batchId)
+  })
+
   it('cancels queued task', async () => {
     const blockingProvider = createMockProvider({
       uploadObject: vi.fn(() => new Promise(() => {}))

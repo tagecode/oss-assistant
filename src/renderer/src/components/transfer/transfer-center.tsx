@@ -21,7 +21,9 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Progress } from '@/components/ui/progress'
 import { useI18n } from '@/hooks/use-i18n'
+import { summarizeBatches, type BatchSummary } from '@/lib/transfer-summary'
 import { TransferTaskRow } from './transfer-task-row'
 import type { TransferTask } from '../../../../shared/types/storage'
 
@@ -51,6 +53,26 @@ function matchesStatus(task: TransferTask, status: StatusFilter): boolean {
   return status === 'all' || task.status === status
 }
 
+function BatchSummaryRow({ summary }: { summary: BatchSummary }): React.JSX.Element {
+  const { tr } = useI18n()
+
+  return (
+    <div
+      className="rounded-md border bg-muted/40 px-3 py-2"
+      data-testid={`batch-summary-${summary.batchId}`}
+    >
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium">{tr('batchProgress', { count: summary.total })}</span>
+        <span className="text-muted-foreground">
+          {tr('batchCompleted', { done: summary.completed, total: summary.total })} ·{' '}
+          {summary.percent}%
+        </span>
+      </div>
+      <Progress value={summary.percent} className="mt-1.5 h-1.5" />
+    </div>
+  )
+}
+
 export function TransferCenter({
   open,
   onOpenChange,
@@ -67,6 +89,8 @@ export function TransferCenter({
     () => tasks.filter((t) => t.status === 'success' || t.status === 'cancelled').length,
     [tasks]
   )
+
+  const batchSummaries = useMemo(() => summarizeBatches(tasks), [tasks])
 
   const handleConfirmClear = (): void => {
     onClearCompleted()
@@ -154,28 +178,39 @@ export function TransferCenter({
             ))}
           </TabsList>
 
-          {TABS.map((tab) => (
-            <TabsContent key={tab} value={tab}>
-              <ScrollArea className="h-[calc(100vh-180px)]">
-                <div className="flex w-full min-w-0 flex-col gap-3 pr-4">
-                  {filterByType(tab === 'all' ? undefined : tab).length === 0 ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">
-                      {tr(statusFilter === 'all' ? 'noTasks' : 'noTasksForFilter')}
-                    </p>
-                  ) : (
-                    filterByType(tab === 'all' ? undefined : tab).map((task) => (
-                      <TransferTaskRow
-                        key={task.id}
-                        task={task}
-                        onCancel={onCancel}
-                        onRetry={onRetry}
-                      />
-                    ))
-                  )}
-                </div>
-              </ScrollArea>
-            </TabsContent>
-          ))}
+          {TABS.map((tab) => {
+            const tabTasks = filterByType(tab === 'all' ? undefined : tab)
+            const summaries =
+              statusFilter === 'all'
+                ? batchSummaries.filter((summary) => tab === 'all' || summary.type === tab)
+                : []
+
+            return (
+              <TabsContent key={tab} value={tab}>
+                <ScrollArea className="h-[calc(100vh-180px)]">
+                  <div className="flex w-full min-w-0 flex-col gap-3 pr-4">
+                    {summaries.map((summary) => (
+                      <BatchSummaryRow key={summary.batchId} summary={summary} />
+                    ))}
+                    {tabTasks.length === 0 ? (
+                      <p className="py-8 text-center text-sm text-muted-foreground">
+                        {tr(statusFilter === 'all' ? 'noTasks' : 'noTasksForFilter')}
+                      </p>
+                    ) : (
+                      tabTasks.map((task) => (
+                        <TransferTaskRow
+                          key={task.id}
+                          task={task}
+                          onCancel={onCancel}
+                          onRetry={onRetry}
+                        />
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </TabsContent>
+            )
+          })}
         </Tabs>
       </SheetContent>
     </Sheet>

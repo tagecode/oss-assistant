@@ -162,20 +162,43 @@ describe('useFileActions', () => {
     expect(result.current.downloadConflictOpen).toBe(false)
   })
 
-  it('uploads selected paths with the current prefix', async () => {
+  it('asks for a destination path before uploading', async () => {
     const { result } = renderActions()
 
     await act(async () => {
       await result.current.handleUploadPaths(['/tmp/upload.txt'])
     })
 
+    expect(result.current.uploadTargetOpen).toBe(true)
+    expect(result.current.uploadTargetFileCount).toBe(1)
+    expect(window.api.createUpload).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await result.current.confirmUploadTarget('archive/2026/')
+    })
+
     expect(window.api.createUpload).toHaveBeenCalledWith({
       accountId: 'acc-1',
       bucket: 'bucket',
-      prefix: 'folder/',
+      prefix: 'archive/2026/',
       localPaths: ['/tmp/upload.txt']
     })
+    expect(result.current.uploadTargetOpen).toBe(false)
     expect(useAppStore.getState().transferCenterOpen).toBe(true)
+  })
+
+  it('cancels the upload dialog without creating tasks', async () => {
+    const { result } = renderActions()
+
+    await act(async () => {
+      await result.current.handleUploadPaths(['/tmp/upload.txt'])
+    })
+    act(() => {
+      result.current.setUploadTargetOpen(false)
+    })
+
+    expect(result.current.uploadTargetOpen).toBe(false)
+    expect(window.api.createUpload).not.toHaveBeenCalled()
   })
 
   it('rejects an upload without a selected account', async () => {

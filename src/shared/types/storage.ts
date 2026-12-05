@@ -95,6 +95,8 @@ export interface TransferProgress {
 
 export interface TransferTask {
   id: string
+  /** Files created by one upload/download/delete action share a batch id. */
+  batchId?: string
   type: TransferType
   status: TransferStatus
   accountId: string

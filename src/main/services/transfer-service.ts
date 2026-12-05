@@ -86,11 +86,13 @@ export class TransferService {
     accountId: string,
     bucket: string,
     objectKey: string,
-    localPath?: string
+    localPath?: string,
+    batchId?: string
   ): TransferTask {
     const now = new Date().toISOString()
     const task: TransferTask = {
       id: randomUUID(),
+      batchId,
       type,
       status: 'queued',
       accountId,
@@ -222,10 +224,13 @@ export class TransferService {
 
   createUploadTasks(params: CreateUploadParams): TransferTask[] {
     const created: TransferTask[] = []
+    const batchId = randomUUID()
     for (const localPath of params.localPaths) {
       const fileName = basename(localPath)
       const key = params.prefix ? `${params.prefix}${fileName}` : fileName
-      created.push(this.createTask('upload', params.accountId, params.bucket, key, localPath))
+      created.push(
+        this.createTask('upload', params.accountId, params.bucket, key, localPath, batchId)
+      )
     }
     this.processQueue()
     return created
@@ -233,9 +238,17 @@ export class TransferService {
 
   createDownloadTasks(params: CreateDownloadParams): TransferTask[] {
     const created: TransferTask[] = []
+    const batchId = randomUUID()
     for (const item of params.items) {
       created.push(
-        this.createTask('download', params.accountId, params.bucket, item.key, item.localPath)
+        this.createTask(
+          'download',
+          params.accountId,
+          params.bucket,
+          item.key,
+          item.localPath,
+          batchId
+        )
       )
     }
     this.processQueue()
@@ -244,8 +257,11 @@ export class TransferService {
 
   createDeleteTasks(params: CreateDeleteParams): TransferTask[] {
     const created: TransferTask[] = []
+    const batchId = randomUUID()
     for (const key of params.keys) {
-      created.push(this.createTask('delete', params.accountId, params.bucket, key))
+      created.push(
+        this.createTask('delete', params.accountId, params.bucket, key, undefined, batchId)
+      )
     }
     this.processQueue()
     return created

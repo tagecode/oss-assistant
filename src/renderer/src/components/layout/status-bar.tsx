@@ -1,9 +1,12 @@
 import { Activity } from 'lucide-react'
+import { Progress } from '@/components/ui/progress'
 import { useI18n } from '@/hooks/use-i18n'
 import { cn } from '@/lib/utils'
+import type { OverallProgress } from '@/lib/transfer-summary'
 
 interface StatusBarProps {
   activeTaskCount: number
+  overallProgress?: OverallProgress | null
   connectionStatus?: string
   transferCenterOpen?: boolean
   onToggleTransferCenter: () => void
@@ -11,6 +14,7 @@ interface StatusBarProps {
 
 export function StatusBar({
   activeTaskCount,
+  overallProgress = null,
   connectionStatus,
   transferCenterOpen = false,
   onToggleTransferCenter
@@ -35,6 +39,16 @@ export function StatusBar({
             ? tr('tasksActive', { count: activeTaskCount })
             : tr('noActiveTasks')}
         </span>
+        {overallProgress && (
+          <span
+            className="ml-1 flex items-center gap-1.5"
+            title={tr('overallProgress')}
+            data-testid="overall-progress"
+          >
+            <Progress value={overallProgress.percent} className="h-1 w-16" />
+            <span className="tabular-nums">{overallProgress.percent}%</span>
+          </span>
+        )}
       </button>
       <span>{connectionStatus ?? tr('notConnected')}</span>
     </footer>

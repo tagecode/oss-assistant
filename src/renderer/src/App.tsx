@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Providers } from './app/providers'
 import { AppHeader } from './components/layout/app-header'
@@ -13,6 +13,7 @@ import { PathBreadcrumb } from './components/file-list/path-breadcrumb'
 import { FileBrowser } from './components/file-list/file-browser'
 import { DeleteObjectsDialog } from './components/file-list/delete-objects-dialog'
 import { DownloadConflictDialog } from './components/file-list/download-conflict-dialog'
+import { UploadTargetDialog } from './components/file-list/upload-target-dialog'
 import { TransferCenter } from './components/transfer/transfer-center'
 import { SettingsDialog } from './components/settings/settings-dialog'
 import { HelpDialog } from './components/diagnostics/help-dialog'
@@ -26,6 +27,7 @@ import { useTransfers } from './hooks/use-transfers'
 import { useRefreshOnTransferComplete } from './hooks/use-refresh-on-transfer'
 import { useTheme } from './hooks/use-theme'
 import { useFileActions } from './hooks/use-file-actions'
+import { overallProgress } from './lib/transfer-summary'
 import { useKeyboardShortcuts } from './hooks/use-keyboard-shortcuts'
 import { useI18n } from './hooks/use-i18n'
 import type { AccountInput, StorageObject } from '../../shared/types/storage'
@@ -77,11 +79,17 @@ function AppContent(): React.JSX.Element {
     downloadConflicts,
     downloadConflictOpen,
     setDownloadConflictOpen,
-    handleDownloadConflictConfirm
+    handleDownloadConflictConfirm,
+    uploadTargetOpen,
+    uploadTargetFileCount,
+    setUploadTargetOpen,
+    confirmUploadTarget
   } = useFileActions({
     objects,
     onDeleteRequest: () => setDeleteDialogOpen(true)
   })
+
+  const overallTransferProgress = useMemo(() => overallProgress(tasks), [tasks])
 
   useKeyboardShortcuts({
     onUpload: () => void handleUpload(),
@@ -181,6 +189,13 @@ function AppContent(): React.JSX.Element {
         conflicts={downloadConflicts}
         onConfirm={(actions) => void handleDownloadConflictConfirm(actions)}
       />
+      <UploadTargetDialog
+        open={uploadTargetOpen}
+        onOpenChange={setUploadTargetOpen}
+        fileCount={uploadTargetFileCount}
+        defaultPrefix={store.currentPrefix}
+        onConfirm={(prefix) => void confirmUploadTarget(prefix)}
+      />
       <TransferCenter
         open={store.transferCenterOpen}
         onOpenChange={store.setTransferCenterOpen}
@@ -208,6 +223,7 @@ function AppContent(): React.JSX.Element {
         <AccountEmptyState onAdd={() => store.setAccountDialogOpen(true)} />
         <StatusBar
           activeTaskCount={activeCount}
+          overallProgress={overallTransferProgress}
           transferCenterOpen={store.transferCenterOpen}
           onToggleTransferCenter={toggleTransferCenter}
         />
@@ -305,6 +321,7 @@ function AppContent(): React.JSX.Element {
       <StatusBar
         activeTaskCount={activeCount}
         connectionStatus={connectionStatus}
+        overallProgress={overallTransferProgress}
         transferCenterOpen={store.transferCenterOpen}
         onToggleTransferCenter={toggleTransferCenter}
       />

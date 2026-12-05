@@ -112,6 +112,50 @@ describe('TransferCenter', () => {
     expect(screen.getByText('没有符合筛选条件的任务')).toBeInTheDocument()
   })
 
+  it('shows an aggregate progress row for a batch of files', async () => {
+    const user = userEvent.setup()
+    const batchTasks: TransferTask[] = [
+      {
+        ...mockTasks[0],
+        id: 'batch-a',
+        batchId: 'batch-1',
+        objectKey: 'a.bin',
+        transferredBytes: 50,
+        totalBytes: 100,
+        progressPercent: 50
+      },
+      {
+        ...mockTasks[0],
+        id: 'batch-b',
+        batchId: 'batch-1',
+        objectKey: 'b.bin',
+        transferredBytes: 50,
+        totalBytes: 100,
+        progressPercent: 50
+      }
+    ]
+
+    renderWithProviders(
+      <TransferCenter
+        open
+        onOpenChange={vi.fn()}
+        tasks={batchTasks}
+        onCancel={vi.fn()}
+        onRetry={vi.fn()}
+        onClearCompleted={vi.fn()}
+      />
+    )
+
+    expect(screen.getByTestId('batch-summary-batch-1')).toBeInTheDocument()
+    expect(screen.getByText('批量 2 个文件')).toBeInTheDocument()
+    expect(screen.getByText(/0\/2 已完成/)).toBeInTheDocument()
+
+    await user.click(screen.getByTestId('transfer-status-filter'))
+    await user.click(screen.getByRole('option', { name: '失败' }))
+
+    expect(screen.queryByTestId('batch-summary-batch-1')).not.toBeInTheDocument()
+  })
+
   it('asks for confirmation before clearing completed tasks', async () => {
     const user = userEvent.setup()
     const onClearCompleted = vi.fn()
