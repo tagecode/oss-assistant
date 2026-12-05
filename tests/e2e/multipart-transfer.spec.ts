@@ -1,9 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import { testId } from './helpers/locators'
-import { closeApp, launchApp } from './helpers/launch'
+import { closeApp, e2eTempRoot, launchApp } from './helpers/launch'
 import {
   addMockAccount,
   MOCK_BUCKET,
@@ -17,7 +16,7 @@ const useMock = process.env.E2E_MOCK_CLOUD === '1'
 const MB = 1024 * 1024
 
 function createFile(name: string, size: number): string {
-  const filePath = path.join(os.tmpdir(), name)
+  const filePath = path.join(e2eTempRoot(), name)
   fs.writeFileSync(filePath, Buffer.alloc(size))
   return filePath
 }
@@ -173,7 +172,7 @@ test.describe('大文件分片上传', () => {
     const successPath = createFile(successName, 1024)
     // 不存在的本地文件会让任务失败，用于验证 failed 筛选。
     const missingName = `e2e-filter-missing-${Date.now()}.txt`
-    const missingPath = path.join(os.tmpdir(), missingName)
+    const missingPath = path.join(e2eTempRoot(), missingName)
 
     const { app, window, userDataDir } = await launchApp()
     const accountId = await addMockAccount(window, `E2E-filter-${Date.now()}`)

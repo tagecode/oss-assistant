@@ -27,6 +27,17 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 bash scripts/ci-run-e2e.sh
 ```
 
+在 Windows 本机跑时，如果系统 Temp 目录不可写（主进程创建目录会报 `EPERM`），
+用下面两个变量把临时目录与 Electron 启动参数指到仓库内：
+
+```bash
+E2E_TMP_DIR=.tmp E2E_ELECTRON_ARGS="--no-sandbox --disable-gpu" E2E_MOCK_CLOUD=1 pnpm test:e2e
+```
+
+`--no-sandbox` 用于无法初始化 Chromium 沙箱（`0x80000003`）的机器，CI 的 Linux
+runner 不需要。诊断导出与默认下载目录仍是系统「下载」文件夹，该目录不可写时
+`settings-and-diagnostics.spec.ts` 会失败，属于环境限制。
+
 > **关于凭证加密**：CI runner 没有系统 keyring，`safeStorage` 不可用，保存账户时
 > 凭证加密会直接抛错、账户表单永远提交不了。`launchApp` 会把
 > `allowInsecureCredentialStorage` 预置进新建的 userData 目录，主进程启动时读到它
@@ -37,20 +48,21 @@ bash scripts/ci-run-e2e.sh
 
 ## 测试范围
 
-| 文件                               | 说明                                                                |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| `app-launch.spec.ts`               | 应用启动冒烟（无需云凭证）                                          |
-| `window-chrome.spec.ts`            | 自绘标题栏、无边框窗口与最小化/最大化/还原（无需凭证）              |
-| `ui-navigation.spec.ts`            | 空状态、设置、帮助对话框导航（无需云凭证）                          |
-| `settings-and-diagnostics.spec.ts` | 设置保存、诊断导出脱敏（无需云凭证）                                |
-| `credential-storage.spec.ts`       | 无 keyring 时设置页启用内存密钥、重启后仍可解密                     |
-| `cloud-workflow.spec.ts`           | 云存储完整流程（Mock 或七牛凭证）                                   |
-| `transfer-progress.spec.ts`        | 上传/下载进度与速度展示（Mock 或七牛凭证）                          |
-| `multipart-transfer.spec.ts`       | 分片上传、自动/手动断点续传、取消与状态筛选（仅 Mock）              |
-| `account-management.spec.ts`       | 文件夹导航、对象属性、账户编辑/删除（仅 Mock）                      |
-| `tencent-account.spec.ts`          | 腾讯云 COS 账户字段与保存（仅 Mock）                                |
-| `qiniu-optional-domain.spec.ts`    | 七牛 Bucket 域名可留空、填写时校验格式（仅 Mock）                   |
-| `real-cloud.spec.ts`               | 三个真实账号的连接、上传、下载、删除全流程（需 `E2E_REAL_CLOUD=1`） |
+| 文件                               | 说明                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `app-launch.spec.ts`               | 应用启动冒烟（无需云凭证）                                                                          |
+| `window-chrome.spec.ts`            | 自绘标题栏、无边框窗口与最小化/最大化/还原（无需凭证）                                              |
+| `ui-navigation.spec.ts`            | 空状态、设置、帮助对话框导航（无需云凭证）                                                          |
+| `settings-and-diagnostics.spec.ts` | 设置保存、诊断导出脱敏（无需云凭证）                                                                |
+| `credential-storage.spec.ts`       | 无 keyring 时设置页启用内存密钥、重启后仍可解密                                                     |
+| `cloud-workflow.spec.ts`           | 云存储完整流程（Mock 或七牛凭证）                                                                   |
+| `transfer-progress.spec.ts`        | 上传/下载进度与速度展示（Mock 或七牛凭证）                                                          |
+| `multipart-transfer.spec.ts`       | 分片上传、自动/手动断点续传、取消与状态筛选（仅 Mock）                                              |
+| `account-management.spec.ts`       | 文件夹导航、对象属性、账户编辑/删除（仅 Mock）                                                      |
+| `tencent-account.spec.ts`          | 腾讯云 COS 账户字段与保存（仅 Mock）                                                                |
+| `qiniu-optional-domain.spec.ts`    | 七牛 Bucket 域名可留空、填写时校验格式（仅 Mock）                                                   |
+| `real-cloud.spec.ts`               | 三个真实账号的连接、上传、下载、删除全流程（需 `E2E_REAL_CLOUD=1`）                                 |
+| `real-cloud-ui.spec.ts`            | 真实账号的界面全流程：加账号、目标路径上传（含分片）、批量进度、下载、删除（需 `E2E_REAL_CLOUD=1`） |
 
 E2E 断言使用 `data-testid` 与稳定表单 `id`（如 `#name`），不依赖界面语言。
 公共选择器见 `tests/e2e/helpers/locators.ts`。
@@ -112,6 +124,27 @@ E2E_REAL_CLOUD=1 E2E_REAL_BUCKET=... pnpm test:e2e tests/e2e/real-cloud.spec.ts
 
 七牛空间没有绑定下载域名时，`QiniuProvider` 会自动回退到七牛的 S3 兼容端点下载。
 
+### 真实云界面验收（`real-cloud-ui.spec.ts`）
+
+`real-cloud.spec.ts` 通过 `window.api` 直接建任务，绕过了界面；`real-cloud-ui.spec.ts`
+补的是同一批账号在**界面上**的完整路径：添加账户并测试连接、选择存储桶、点上传按钮、
+在「上传目标路径」对话框里填子路径、断言状态栏整体进度与任务中心批次汇总、进入目标目录、
+下载并校验文件内容、勾选批量删除后确认列表清空。上传的 9MB 文件会走真实分片（七牛 4MB
+分片、S3/OSS 8MB 分片），因此也覆盖分片与端点选择。
+
+它与 `real-cloud.spec.ts` 共用同一组变量（`E2E_REAL_CLOUD=1`、`E2E_REAL_BUCKET`、
+三家 `E2E_*`），区别是按服务商拆成三个独立用例：**某个服务商没配凭证时只跳过它自己**，
+其余照跑。命令：
+
+```bash
+pnpm build
+E2E_REAL_CLOUD=1 E2E_REAL_BUCKET=... pnpm exec playwright test tests/e2e/real-cloud-ui.spec.ts
+```
+
+本机 Windows 无法初始化 Chromium 沙箱时，用 `E2E_ELECTRON_ARGS=--no-sandbox` 传入额外
+启动参数；CI 的 Linux runner 不需要。真实账号的验收会真的上传/删除对象，务必使用测试
+存储桶。
+
 ## 跨平台与真实云
 
 日常 CI 只在 Linux（Xvfb + openbox）跑，无法覆盖 macOS/Windows 的真实窗口、
@@ -120,8 +153,9 @@ E2E_REAL_CLOUD=1 E2E_REAL_BUCKET=... pnpm test:e2e tests/e2e/real-cloud.spec.ts
 - `.github/workflows/cross-platform-e2e.yml`：在 `macos-latest` / `windows-latest`
   上构建并跑完整 Mock E2E。
 - `.github/workflows/real-cloud-e2e.yml`：读取仓库 Secrets 的 `E2E_QINIU_*`，
-  只跑 `cloud-workflow` 与 `transfer-progress`；缺少 Secrets 会直接失败，避免
-  用例跳过却显示通过。
+  手动触发；`mock` job 只跑 `cloud-workflow` 与 `transfer-progress`，`real-ui` job
+  跑真实账号的界面验收（`real-cloud-ui.spec.ts`）。缺少凭证会直接失败，避免用例跳过
+  却显示通过。
 
 真实云凭证也可在本地按“真实七牛云”一节的变量配置后直接运行 `pnpm test:e2e`。
 

@@ -12,6 +12,7 @@ test-results/
 playwright-report/
 playwright/.cache/
 blob-report/
+.tmp/
 
 # Logs & caches
 *.log*

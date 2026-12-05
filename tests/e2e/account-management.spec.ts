@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import { addMockAccount, selectMockBucket, waitForTransferStatus } from './helpers/cloud'
 import { testId } from './helpers/locators'
-import { closeApp, launchApp } from './helpers/launch'
+import { closeApp, e2eTempRoot, launchApp } from './helpers/launch'
 
 test.describe('账户与文件夹管理', () => {
   test.skip(process.env.E2E_MOCK_CLOUD !== '1', '需要 E2E_MOCK_CLOUD=1')
@@ -14,7 +13,7 @@ test.describe('账户与文件夹管理', () => {
 
     const accountName = `E2E-account-${Date.now()}`
     const folderFile = `e2e-folder-${Date.now()}.txt`
-    const localFile = path.join(os.tmpdir(), folderFile)
+    const localFile = path.join(e2eTempRoot(), folderFile)
     fs.writeFileSync(localFile, `folder content ${Date.now()}`)
 
     const { app, window, userDataDir } = await launchApp({ mockCloud: true })

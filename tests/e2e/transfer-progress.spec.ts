@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test'
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import { testId } from './helpers/locators'
-import { closeApp, launchApp } from './helpers/launch'
+import { closeApp, e2eTempRoot, launchApp } from './helpers/launch'
 
 const useMock = process.env.E2E_MOCK_CLOUD === '1'
 const hasCredentials = Boolean(
@@ -24,7 +23,7 @@ test.describe('传输进度展示', () => {
     test.setTimeout(180_000)
 
     const bucketName = useMock ? MOCK_BUCKET : process.env.E2E_QINIU_BUCKET!
-    const uploadFilePath = path.join(os.tmpdir(), UPLOAD_FILE_NAME)
+    const uploadFilePath = path.join(e2eTempRoot(), UPLOAD_FILE_NAME)
     fs.writeFileSync(uploadFilePath, `progress test content ${Date.now()}`.repeat(100))
 
     const { app, window, userDataDir } = await launchApp({ mockCloud: useMock })

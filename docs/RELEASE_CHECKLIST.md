@@ -87,6 +87,7 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 
 - [ ] CI 的 E2E 步骤通过（12 个 spec）
 - [ ] 若 E2E 失败，下载构建产物中的 `e2e-report`（含 trace 与 HTML 报告）定位问题
+- [ ] 手动触发 `Real cloud E2E` workflow，`real-ui` job 用真实账号跑通界面验收（目标路径上传、分片、批量整体进度、下载、删除）
 
 ## GitHub Actions
 

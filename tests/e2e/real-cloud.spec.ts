@@ -1,9 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 import fs from 'fs'
-import os from 'os'
 import path from 'path'
 import { testId, waitForTransferSuccess } from './helpers/locators'
-import { closeApp, launchApp } from './helpers/launch'
+import { closeApp, e2eTempRoot, launchApp } from './helpers/launch'
 
 type RealProvider = 'qiniu' | 'aliyun-oss' | 'aws-s3'
 
@@ -149,7 +148,7 @@ test.describe('真实云账户全流程', () => {
     test.setTimeout(600_000)
 
     const { app, window, userDataDir } = await launchApp({ mockCloud: false })
-    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oss-assistant-real-e2e-'))
+    const workDir = fs.mkdtempSync(path.join(e2eTempRoot(), 'oss-assistant-real-e2e-'))
     const downloadDir = path.join(workDir, 'downloads')
     fs.mkdirSync(downloadDir, { recursive: true })
 

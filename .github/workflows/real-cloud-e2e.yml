@@ -1,13 +1,16 @@
 name: Real cloud E2E
 
-# 真实云凭证不能放进日常 CI：这里用仓库 Secrets 手动触发，只跑依赖真实
-# 七牛凭证的 cloud-workflow / transfer-progress。没有配置 Secrets 时直接失败，
-# 避免“跳过即通过”的假绿。
+# 真实云凭证不能放进日常 CI：这里用仓库 Secrets 手动触发。
+# - mock job：用七牛凭证跑 cloud-workflow / transfer-progress（Mock 快照模式）。
+# - real-ui job：用真实账号跑界面全流程（加账号、目标路径上传含分片、批量整体进度、
+#   下载校验、批量删除）。E2E_REAL_BUCKET 缺失或三家服务商一个都没配置时直接失败，
+#   避免“跳过即通过”的假绿；只配置了部分服务商时，其余服务商的用例会单独跳过。
 on:
   workflow_dispatch:
 
 jobs:
-  e2e:
+  mock:
+    name: 七牛 Mock 流程回归
     runs-on: ubuntu-latest
     env:
       E2E_QINIU_ACCESS_KEY: ${{ secrets.E2E_QINIU_ACCESS_KEY }}
@@ -52,6 +55,70 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: real-cloud-e2e-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  real-ui:
+    name: 真实云界面验收
+    runs-on: ubuntu-latest
+    env:
+      E2E_REAL_CLOUD: '1'
+      E2E_REAL_BUCKET: ${{ secrets.E2E_REAL_BUCKET || secrets.E2E_QINIU_BUCKET }}
+      E2E_QINIU_ACCESS_KEY: ${{ secrets.E2E_QINIU_ACCESS_KEY }}
+      E2E_QINIU_SECRET_KEY: ${{ secrets.E2E_QINIU_SECRET_KEY }}
+      E2E_QINIU_REGION: ${{ secrets.E2E_QINIU_REGION }}
+      E2E_QINIU_BUCKET_DOMAIN: ${{ secrets.E2E_QINIU_BUCKET_DOMAIN }}
+      E2E_ALIYUN_ACCESS_KEY: ${{ secrets.E2E_ALIYUN_ACCESS_KEY }}
+      E2E_ALIYUN_SECRET_KEY: ${{ secrets.E2E_ALIYUN_SECRET_KEY }}
+      E2E_ALIYUN_REGION: ${{ secrets.E2E_ALIYUN_REGION }}
+      E2E_AWS_ACCESS_KEY: ${{ secrets.E2E_AWS_ACCESS_KEY }}
+      E2E_AWS_SECRET_KEY: ${{ secrets.E2E_AWS_SECRET_KEY }}
+      E2E_AWS_REGION: ${{ secrets.E2E_AWS_REGION }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Require real cloud credentials
+        shell: bash
+        run: |
+          if [[ -z "${E2E_REAL_BUCKET}" ]]; then
+            echo "缺少 E2E_REAL_BUCKET（或 E2E_QINIU_BUCKET）Secret，无法指定验收用的 Bucket。" >&2
+            exit 1
+          fi
+          if [[ -z "${E2E_QINIU_ACCESS_KEY}${E2E_ALIYUN_ACCESS_KEY}${E2E_AWS_ACCESS_KEY}" ]]; then
+            echo "三家服务商的 E2E_*_ACCESS_KEY 都没配置，界面验收会全部跳过，拒绝以跳过代替验证。" >&2
+            exit 1
+          fi
+
+      - name: Build
+        shell: bash
+        run: pnpm build
+
+      - name: Install Playwright system dependencies
+        shell: bash
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Install xvfb and openbox
+        shell: bash
+        run: sudo apt-get install -y xvfb openbox
+
+      - name: Run real cloud UI acceptance
+        shell: bash
+        run: |
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" \
+            bash -c 'openbox --sm-disable >/tmp/openbox.log 2>&1 & sleep 1; exec pnpm exec playwright test tests/e2e/real-cloud-ui.spec.ts'
+
+      - name: Upload E2E report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-cloud-ui-report
           path: |
             test-results/
             playwright-report/
