@@ -65,11 +65,32 @@ const transientFailureConsumed = new Set<string>()
 /** 已抛过不可重试错误的 key；再次上传（用户手动重试）时必须带检查点。 */
 const manualRetryConsumed = new Set<string>()
 
+/**
+ * 性能用例需要一次性灌入大量对象，避免为测 1000 项列表而逐个上传。
+ * 只在新桶第一次被访问时填充，且仅在显式设置 `E2E_MOCK_SEED_OBJECTS` 时生效。
+ */
+function seedObjectCount(): number {
+  const raw = process.env.E2E_MOCK_SEED_OBJECTS
+  if (!raw) return 0
+  const parsed = Number(raw)
+  return Number.isFinite(parsed) && parsed > 0 ? Math.min(Math.floor(parsed), 50_000) : 0
+}
+
 function bucketStore(bucket: string): Map<string, StoredObject> {
   let store = objectStore.get(bucket)
   if (!store) {
     store = new Map()
     objectStore.set(bucket, store)
+    const count = seedObjectCount()
+    const lastModified = new Date('2026-01-01T00:00:00.000Z').toISOString()
+    for (let i = 0; i < count; i++) {
+      store.set(`perf-object-${String(i + 1).padStart(4, '0')}.bin`, {
+        size: 1024 * ((i % 16) + 1),
+        lastModified,
+        storageClass: 'STANDARD',
+        etag: `"mock-etag-${i}"`
+      })
+    }
   }
   return store
 }

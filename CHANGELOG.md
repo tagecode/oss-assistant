@@ -13,6 +13,7 @@
 - **批量任务整体进度**：同一次上传/下载/删除创建的任务共享批次，任务中心按批次显示整体百分比与完成数，底部状态栏同步显示整体进度条
 - **真实云界面验收用例**：新增 `real-cloud-ui.spec.ts`，用真实账号走界面全流程（目标路径上传含分片、批量整体进度、下载校验、批量删除），接入手动触发的 `Real cloud E2E` workflow
 - **三平台安装包冒烟**：`Build & Release` 在 Linux 之外新增 `windows-smoke`（静默安装 x64 安装包并启动）与 `macos-smoke`（挂载 arm64 DMG、复制应用后启动），任一冒烟失败都不会发布 Release
+- **性能基线**：新增 `performance.spec.ts`（冷启动 5 次取中位数、Mock 灌入 1000 个对象测列表加载）与 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)，把 PRD §5.1 的两个数字变成可重复测量的用例
 
 ### Fixed
 

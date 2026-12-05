@@ -94,6 +94,10 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 - [ ] `CI` workflow（push/PR）与 `Build & Release` 的 **Verify** 阶段步骤一致
 - [ ] 打 tag `v*` 后 Release 产物已上传至 GitHub Releases
 
+## 性能
+
+- [ ] 冷启动 < 3s、1000 个对象列表 < 3s：在目标机器运行 `E2E_PERF=1` 的 `performance.spec.ts`，并把结果补进 [性能基线](PERFORMANCE.md)
+
 ## 发布产物
 
 - [ ] 安装包已上传至发布渠道

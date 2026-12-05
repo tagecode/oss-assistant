@@ -63,6 +63,7 @@ runner 不需要。诊断导出与默认下载目录仍是系统「下载」文�
 | `qiniu-optional-domain.spec.ts`    | 七牛 Bucket 域名可留空、填写时校验格式（仅 Mock）                                                   |
 | `real-cloud.spec.ts`               | 三个真实账号的连接、上传、下载、删除全流程（需 `E2E_REAL_CLOUD=1`）                                 |
 | `real-cloud-ui.spec.ts`            | 真实账号的界面全流程：加账号、目标路径上传（含分片）、批量进度、下载、删除（需 `E2E_REAL_CLOUD=1`） |
+| `performance.spec.ts`              | PRD §5.1 性能基线：冷启动 < 3s、1000 个对象列表 < 3s（需 `E2E_PERF=1`）                             |
 
 E2E 断言使用 `data-testid` 与稳定表单 `id`（如 `#name`），不依赖界面语言。
 公共选择器见 `tests/e2e/helpers/locators.ts`。
@@ -86,10 +87,27 @@ Mock Provider 还支持几个仅测试用的开关：
   第二次尝试必须收到带分片的 checkpoint，否则直接失败，用来验证断点真的被复用。
 - 文件名包含 `e2e-manual-retry` 时，Mock 会在第 1 个分片后抛不可重试错误：任务停在
   `failed` 但保留 checkpoint；用户点「重试」后同样必须带着 checkpoint 才能成功。
+- `E2E_MOCK_SEED_OBJECTS=1000`：桶第一次被列举时预置 N 个对象，供性能基线测量
+  1000 项列表；不设置时不灌数据。
 
 `launchApp` 会把 Electron 主进程环境里的 `ELECTRON_RUN_AS_NODE` 清掉：某些终端
 或 CI 包装器会预设该变量，导致 Electron 退化成纯 Node 进程、Playwright 报
 `Process failed to launch`。
+
+### 性能基线
+
+`performance.spec.ts` 对 PRD §5.1 的两个数字做可重复测量（默认跳过）：
+
+```bash
+pnpm build
+E2E_PERF=1 E2E_MOCK_CLOUD=1 pnpm exec playwright test tests/e2e/performance.spec.ts --reporter=list
+```
+
+- 冷启动跑 5 次取中位数，同时记录「窗口对象创建」与「主界面可交互」两个时间点。
+- 1000 对象用 `E2E_MOCK_SEED_OBJECTS=1000` 灌数据（Mock Provider 特有的测试开关），
+  分别测量 `listObjects` 的 IPC 往返与点击存储桶到首行渲染的耗时。
+- 结果记录在 [`docs/PERFORMANCE.md`](../../docs/PERFORMANCE.md)；共享 runner 的抖动大，
+  因此该用例不作为发布阻断项，`Cross-platform E2E` 里以 advisory 步骤运行。
 
 ### 真实七牛云
 

@@ -30,6 +30,27 @@ jobs:
         shell: bash
         run: pnpm test:e2e
 
+      # 共享 runner 的耗时波动大，性能基线只做记录、不阻断构建；
+      # 数字回填到 docs/PERFORMANCE.md 时以本日志为准。
+      - name: Measure performance baseline (advisory)
+        shell: bash
+        continue-on-error: true
+        env:
+          E2E_PERF: '1'
+        run: |
+          set -o pipefail
+          pnpm exec playwright test tests/e2e/performance.spec.ts --reporter=list 2>&1 \
+            | tee "performance-${{ matrix.os }}.log"
+
+      - name: Upload performance log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-${{ matrix.os }}
+          path: performance-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload E2E report
         if: failure()
         uses: actions/upload-artifact@v4
