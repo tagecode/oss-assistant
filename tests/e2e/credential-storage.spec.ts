@@ -17,7 +17,11 @@ test.describe('凭证存储降级', () => {
     test.setTimeout(180_000)
 
     const accountName = `E2E-credential-${Date.now()}`
-    const { app, window, userDataDir } = await launchApp({ seedCredentialFallback: false })
+    // launchApp 默认清掉外层 E2E_MOCK_CLOUD。不显式打开 Mock 时，表单会打到真实七牛。
+    const { app, window, userDataDir } = await launchApp({
+      mockCloud: true,
+      seedCredentialFallback: false
+    })
 
     const status = await window.evaluate(() => window.api.getCredentialStorageStatus())
     if (status.encryptionAvailable) {
@@ -62,7 +66,7 @@ test.describe('凭证存储降级', () => {
 
     // 重启后设置持久化，且账户凭证仍能解密（testConnection 会走 resolveForConnection）。
     await app.close()
-    const relaunched = await launchApp({ userDataDir })
+    const relaunched = await launchApp({ mockCloud: true, userDataDir })
     const relaunchStatus = await relaunched.window.evaluate(() =>
       window.api.getCredentialStorageStatus()
     )
