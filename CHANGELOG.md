@@ -14,11 +14,17 @@
 - **真实云界面验收用例**：新增 `real-cloud-ui.spec.ts`，用真实账号走界面全流程（目标路径上传含分片、批量整体进度、下载校验、批量删除），接入手动触发的 `Real cloud E2E` workflow
 - **三平台安装包冒烟**：`Build & Release` 在 Linux 之外新增 `windows-smoke`（静默安装 x64 安装包并启动）与 `macos-smoke`（挂载 arm64 DMG、复制应用后启动），任一冒烟失败都不会发布 Release
 - **性能基线**：新增 `performance.spec.ts`（冷启动 5 次取中位数、Mock 灌入 1000 个对象测列表加载）与 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)，把 PRD §5.1 的两个数字变成可重复测量的用例
+- **真实云性能实测**：新增 `real-cloud-performance.spec.ts`，用真实账号灌入 1000 个对象后测量列举 IPC 与首行渲染耗时，跑完自动清理，补上 Mock 无法覆盖的网络往返
 
 ### Fixed
 
+- **冷启动耗时**：服务商 SDK（七牛 / 阿里云 / S3 兼容）与 `electron-updater` 改为首次使用时才加载，主进程模块加载阶段从约 2.0s 降到约 0.27s，冷启动到主界面可交互的中位数从 2.97s 降到 1.30s（`docs/PERFORMANCE.md`）
 - **七牛云端分片上传卡死**：断点记录改存到用户数据目录，且读写失败时自动降级为「不记录断点」继续上传，避免系统临时目录权限异常时整个大文件上传卡在 0%
 - **阿里云 OSS 分片上传失败**：修复 ali-oss 在合并分片时以 `progress(1, null)` 回调导致 `Cannot read properties of null` 的错误，并保留已完成分片记录以便续传
+
+### Changed
+
+- **发布流水线稳定性**：构建 job 的 Linux 运行环境固定为 `ubuntu-24.04`（避免滚动标签抬高 glibc 基线），macOS 安装包冒烟覆盖 arm64 与 x64 两种 DMG
 
 ## [1.3.0] - 2026-12-04
 

@@ -3,90 +3,16 @@ import fs from 'fs'
 import path from 'path'
 import { testId, waitForTransferSuccess } from './helpers/locators'
 import { closeApp, e2eTempRoot, launchApp } from './helpers/launch'
+import {
+  addRealAccount,
+  buildRealAccounts,
+  canRunRealCloud,
+  type RealAccount
+} from './helpers/real-cloud'
 
-type RealProvider = 'qiniu' | 'aliyun-oss' | 'aws-s3'
+const accounts: RealAccount[] = buildRealAccounts()
 
-interface RealAccount {
-  provider: RealProvider
-  label: string
-  name: string
-  accessKey: string
-  secretKey: string
-  bucket: string
-  region: string
-  regionLabel: RegExp
-  bucketDomain?: string
-}
-
-const bucket = process.env.E2E_REAL_BUCKET ?? ''
-const accounts: RealAccount[] = [
-  {
-    provider: 'qiniu',
-    label: '七牛云',
-    name: `real-qiniu-${Date.now()}`,
-    accessKey: process.env.E2E_QINIU_ACCESS_KEY ?? '',
-    secretKey: process.env.E2E_QINIU_SECRET_KEY ?? '',
-    bucket,
-    region: process.env.E2E_QINIU_REGION ?? 'z2',
-    regionLabel: /华南-广东|South China - Guangdong/,
-    bucketDomain: process.env.E2E_QINIU_BUCKET_DOMAIN
-  },
-  {
-    provider: 'aliyun-oss',
-    label: '阿里云 OSS',
-    name: `real-aliyun-${Date.now()}`,
-    accessKey: process.env.E2E_ALIYUN_ACCESS_KEY ?? '',
-    secretKey: process.env.E2E_ALIYUN_SECRET_KEY ?? '',
-    bucket,
-    region: process.env.E2E_ALIYUN_REGION ?? 'oss-cn-hangzhou',
-    regionLabel: /华东1-杭州|China East 1 - Hangzhou/
-  },
-  {
-    provider: 'aws-s3',
-    label: 'AWS S3',
-    name: `real-aws-${Date.now()}`,
-    accessKey: process.env.E2E_AWS_ACCESS_KEY ?? '',
-    secretKey: process.env.E2E_AWS_SECRET_KEY ?? '',
-    bucket,
-    region: process.env.E2E_AWS_REGION ?? 'ap-northeast-1',
-    regionLabel: /亚太-东京|Asia Pacific \(Tokyo\)/
-  }
-]
-
-const canRun =
-  process.env.E2E_REAL_CLOUD === '1' &&
-  Boolean(bucket) &&
-  accounts.every((account) => account.accessKey && account.secretKey)
-
-async function addAccount(window: Page, account: RealAccount): Promise<void> {
-  await window.getByTestId(testId.addAccount).click()
-  await expect(window.getByTestId(testId.accountForm)).toBeVisible()
-  await window.locator('#name').fill(account.name)
-
-  await window.getByTestId('provider-picker').click()
-  await window.getByTestId(`provider-option-${account.provider}`).click()
-
-  await window.locator('#accessKeyId').fill(account.accessKey)
-  await window.locator('#secretKey').fill(account.secretKey)
-  if (account.bucketDomain) {
-    await window.locator('#bucketDomain').fill(account.bucketDomain)
-  }
-  if (account.region !== defaultRegion(account.provider)) {
-    await window.locator('#region').click()
-    await window.getByRole('option', { name: account.regionLabel }).click()
-  }
-
-  await window.getByTestId(testId.testConnection).click()
-  await expect(window.getByTestId(testId.connectionTestSuccess)).toBeVisible({ timeout: 60_000 })
-  await window.getByTestId(testId.saveAccount).click()
-  await expect(window.getByTestId(testId.accountForm)).not.toBeVisible({ timeout: 30_000 })
-}
-
-function defaultRegion(provider: RealProvider): string {
-  if (provider === 'qiniu') return 'z0'
-  if (provider === 'aliyun-oss') return 'oss-cn-hangzhou'
-  return 'us-east-1'
-}
+const canRun = canRunRealCloud(accounts)
 
 async function selectAccountAndBucket(window: Page, account: RealAccount): Promise<void> {
   await window.locator(`[data-testid="account-row"][data-account-name="${account.name}"]`).click()
@@ -154,7 +80,7 @@ test.describe('真实云账户全流程', () => {
 
     try {
       for (const account of accounts) {
-        await addAccount(window, account)
+        await addRealAccount(window, account)
       }
 
       const accountIds = await window.evaluate(async () => {

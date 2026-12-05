@@ -97,6 +97,7 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 ## 性能
 
 - [ ] 冷启动 < 3s、1000 个对象列表 < 3s：在目标机器运行 `E2E_PERF=1` 的 `performance.spec.ts`，并把结果补进 [性能基线](PERFORMANCE.md)
+- [ ] 真实云端 1000 对象的列举与首行渲染 < 3s：用测试桶运行 `E2E_REAL_CLOUD_PERF=1` 的 `real-cloud-performance.spec.ts`，结果一并记入性能基线
 
 ## 发布产物
 
@@ -108,7 +109,8 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 - [ ] `Build & Release` 的三平台冒烟全部通过，任一失败都不会发布 Release：
   - **Linux（Ubuntu 22.04 x64 / arm64）**：安装 `.deb` 且 `ldd` 无缺失库，`.deb` 与 `.AppImage` 均能在 `xvfb-run` 下启动并保持运行 20 秒
   - **Windows x64**：`-setup.exe` 静默安装后启动，保持运行 25 秒
-  - **macOS arm64**：DMG 挂载、应用复制出镜像后启动，保持运行 25 秒
+  - **macOS arm64 / x64**：对应架构的 DMG 挂载、应用复制出镜像后启动，保持运行 25 秒（`macos-15` 与 `macos-15-intel` 各跑一次）
+  - 构建机固定为 `ubuntu-24.04`（不用 `ubuntu-latest`），避免滚动标签抬高 glibc 基线
 - [ ] `electron-builder.yml` 中 `publish` 指向 `tagecode/oss-assistant`
 
 ## 回滚预案

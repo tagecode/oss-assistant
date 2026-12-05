@@ -3,8 +3,7 @@ import * as qiniu from 'qiniu'
 import { randomUUID } from 'crypto'
 import { createReadStream, createWriteStream } from 'fs'
 import { stat } from 'fs/promises'
-import { tmpdir } from 'os'
-import { join } from 'path'
+import { getQiniuResumeDirectory } from './qiniu-resume-directory'
 import type { BucketInfo, ListObjectsResult, StorageObject } from '../../shared/types/storage'
 import {
   type ProviderCredentials,
@@ -32,15 +31,10 @@ interface QiniuResumeRecorder {
 }
 
 /**
- * 断点记录的存放目录。默认系统临时目录，应用启动时会切到用户数据目录：
- * 部分 Windows 机器的 Temp 目录权限异常，写入既可能失败也可能卡住很久，
- * 而断点记录只是加速续传的辅助数据，不能影响上传本身。
+ * 断点记录的存放目录由 `qiniu-resume-directory` 持有：应用启动时会切到用户
+ * 数据目录（部分 Windows 机器的 Temp 目录权限异常，写入既可能失败也可能卡住
+ * 很久），而这里只负责在真正上传时读取它。
  */
-let resumeBaseDirectory = join(tmpdir(), 'oss-assistant-qiniu-resume')
-
-export function setQiniuResumeDirectory(directory: string): void {
-  resumeBaseDirectory = directory
-}
 
 function createResumeRecorder(directory: string): QiniuResumeRecorder | null {
   let recorder: QiniuResumeRecorder
@@ -297,7 +291,7 @@ export class QiniuProvider implements StorageProvider {
         ? options.checkpoint
         : undefined
 
-    const resumeDir = previous?.resumeDir ?? resumeBaseDirectory
+    const resumeDir = previous?.resumeDir ?? getQiniuResumeDirectory()
     const resumeKey = previous?.resumeKey ?? randomUUID()
     const partSize = previous?.partSize ?? resolvePartSize(options.total, QINIU_PART_SIZE_BYTES)
     const recorder = createResumeRecorder(resumeDir)

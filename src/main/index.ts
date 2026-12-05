@@ -12,7 +12,7 @@ import { E2eMockProvider, isE2eMockMode } from './providers/e2e-mock-provider'
 import { createProviderRegistry } from './providers/registry'
 import { STORAGE_PROVIDER_IDS } from '../shared/types/storage'
 import { registerIpcHandlers } from './ipc/register-ipc'
-import { setQiniuResumeDirectory } from './providers/qiniu-provider'
+import { setQiniuResumeDirectory } from './providers/qiniu-resume-directory'
 import { join } from 'path'
 
 let servicesInitialized = false

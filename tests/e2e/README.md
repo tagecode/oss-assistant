@@ -64,6 +64,7 @@ runner 不需要。诊断导出与默认下载目录仍是系统「下载」文�
 | `real-cloud.spec.ts`               | 三个真实账号的连接、上传、下载、删除全流程（需 `E2E_REAL_CLOUD=1`）                                 |
 | `real-cloud-ui.spec.ts`            | 真实账号的界面全流程：加账号、目标路径上传（含分片）、批量进度、下载、删除（需 `E2E_REAL_CLOUD=1`） |
 | `performance.spec.ts`              | PRD §5.1 性能基线：冷启动 < 3s、1000 个对象列表 < 3s（需 `E2E_PERF=1`）                             |
+| `real-cloud-performance.spec.ts`   | 真实云端 1000 对象实测：灌 1000 个对象后量列举 IPC 与首行渲染（需 `E2E_REAL_CLOUD_PERF=1`）          |
 
 E2E 断言使用 `data-testid` 与稳定表单 `id`（如 `#name`），不依赖界面语言。
 公共选择器见 `tests/e2e/helpers/locators.ts`。
@@ -162,6 +163,23 @@ E2E_REAL_CLOUD=1 E2E_REAL_BUCKET=... pnpm exec playwright test tests/e2e/real-cl
 本机 Windows 无法初始化 Chromium 沙箱时，用 `E2E_ELECTRON_ARGS=--no-sandbox` 传入额外
 启动参数；CI 的 Linux runner 不需要。真实账号的验收会真的上传/删除对象，务必使用测试
 存储桶。
+
+### 真实云性能（`real-cloud-performance.spec.ts`）
+
+`performance.spec.ts` 用 Mock Provider，只覆盖 IPC 与渲染；真实网络里还多一次列举请求的
+往返。这个用例用真实账号在桶里写 `perf-<runId>/` 下的 1000 个小文件（走应用自己的上传
+通道），测量 `listObjects` 的 IPC 耗时（3 次取中位数）与「点击目录 → 首行渲染」的耗时，
+跑完自动删除这些对象：
+
+```bash
+pnpm build
+E2E_REAL_CLOUD_PERF=1 E2E_REAL_BUCKET=<测试桶> E2E_PERF_PROVIDER=qiniu \
+E2E_QINIU_ACCESS_KEY=... E2E_QINIU_SECRET_KEY=... \
+pnpm exec playwright test tests/e2e/real-cloud-performance.spec.ts --reporter=list
+```
+
+`E2E_PERF_PROVIDER` 可选 `qiniu` / `aliyun-oss` / `aws-s3`，对应读取各自的 `E2E_*` 变量。
+灌 1000 个对象会占用几分钟，建议只对专用测试桶运行。
 
 ## 跨平台与真实云
 

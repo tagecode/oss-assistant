@@ -31,20 +31,31 @@ function createService(autoCheckUpdate = true): {
   return { service, diagnostic }
 }
 
+function registeredListeners(): Map<string, (payload?: unknown) => void> {
+  return new Map(vi.mocked(autoUpdater.on).mock.calls.map(([event, listener]) => [event, listener]))
+}
+
 describe('UpdateService', () => {
   beforeEach(() => {
     packaged.isPackaged = false
+    autoUpdater.autoDownload = true
     vi.mocked(autoUpdater.on).mockClear()
     vi.mocked(autoUpdater.checkForUpdates).mockReset()
     vi.mocked(autoUpdater.checkForUpdates).mockResolvedValue(undefined)
   })
 
-  it('configures updater defaults and subscribes to lifecycle events', () => {
-    createService()
+  it('configures the updater only when a check actually happens', async () => {
+    packaged.isPackaged = true
+    const { service } = createService()
+
+    // 构造时不能加载 electron-updater，否则冷启动会被它拖慢。
+    expect(autoUpdater.autoDownload).toBe(true)
+
+    await service.checkForUpdates()
 
     expect(autoUpdater.autoDownload).toBe(false)
     expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
-    expect(vi.mocked(autoUpdater.on).mock.calls.map(([event]) => event)).toEqual([
+    expect([...registeredListeners().keys()]).toEqual([
       'error',
       'update-available',
       'update-not-available'
@@ -68,22 +79,26 @@ describe('UpdateService', () => {
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
 
-  it('checks on startup when packaged and enabled', () => {
+  it('checks on startup when packaged and enabled', async () => {
     packaged.isPackaged = true
     const { service } = createService(true)
 
     service.checkOnStartup()
 
-    expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
+    await vi.waitFor(() => {
+      expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
+    })
   })
 
-  it('checks again when settings change and the app is packaged', () => {
+  it('checks again when settings change and the app is packaged', async () => {
     packaged.isPackaged = true
     const { service } = createService(true)
 
     service.onSettingsChanged()
 
-    expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
+    await vi.waitFor(() => {
+      expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
+    })
   })
 
   it('publishes a checking then available status', async () => {
@@ -91,11 +106,8 @@ describe('UpdateService', () => {
     const { service } = createService(true)
     const statuses: string[] = []
     service.subscribe((status) => statuses.push(status.state))
-    const listeners = new Map(
-      vi.mocked(autoUpdater.on).mock.calls.map(([event, listener]) => [event, listener])
-    )
     vi.mocked(autoUpdater.checkForUpdates).mockImplementation(async () => {
-      listeners.get('update-available')?.({ version: '1.2.3' })
+      registeredListeners().get('update-available')?.({ version: '1.2.3' })
     })
 
     await service.checkForUpdates()
@@ -138,12 +150,12 @@ describe('UpdateService', () => {
     expect(status).toMatchObject({ state: 'error', message: 'network down' })
   })
 
-  it('logs updater lifecycle events', () => {
-    const { diagnostic } = createService()
-    const listeners = new Map(
-      vi.mocked(autoUpdater.on).mock.calls.map(([event, listener]) => [event, listener])
-    )
+  it('logs updater lifecycle events', async () => {
+    packaged.isPackaged = true
+    const { service, diagnostic } = createService()
+    await service.checkForUpdates()
 
+    const listeners = registeredListeners()
     listeners.get('error')?.(new Error('offline'))
     listeners.get('update-available')?.({ version: '1.2.3' })
     listeners.get('update-not-available')?.()
