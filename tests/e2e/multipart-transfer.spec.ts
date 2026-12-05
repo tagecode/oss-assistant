@@ -55,7 +55,7 @@ test.describe('大文件分片上传', () => {
     const fileSize = 17 * MB
     const filePath = createFile(fileName, fileSize)
 
-    const { app, window, userDataDir } = await launchApp()
+    const { app, window, userDataDir } = await launchApp({ mockCloud: true })
     const accountId = await addMockAccount(window, `E2E-multipart-${Date.now()}`)
     await selectMockBucket(window)
 
@@ -82,6 +82,7 @@ test.describe('大文件分片上传', () => {
     const filePath = createFile(fileName, 40 * MB)
 
     const { app, window, userDataDir } = await launchApp({
+      mockCloud: true,
       env: { E2E_MOCK_PART_DELAY_MS: '700' }
     })
     const accountId = await addMockAccount(window, `E2E-cancel-${Date.now()}`)
@@ -136,7 +137,7 @@ test.describe('大文件分片上传', () => {
     const fileSize = 17 * MB
     const filePath = createFile(fileName, fileSize)
 
-    const { app, window, userDataDir } = await launchApp()
+    const { app, window, userDataDir } = await launchApp({ mockCloud: true })
     const accountId = await addMockAccount(window, `E2E-manual-${Date.now()}`)
     await selectMockBucket(window)
 
@@ -174,7 +175,7 @@ test.describe('大文件分片上传', () => {
     const missingName = `e2e-filter-missing-${Date.now()}.txt`
     const missingPath = path.join(e2eTempRoot(), missingName)
 
-    const { app, window, userDataDir } = await launchApp()
+    const { app, window, userDataDir } = await launchApp({ mockCloud: true })
     const accountId = await addMockAccount(window, `E2E-filter-${Date.now()}`)
     await selectMockBucket(window)
 
