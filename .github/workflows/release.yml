@@ -15,7 +15,10 @@ env:
 jobs:
   validate:
     name: Verify
-    runs-on: ubuntu-latest
+    # Pin the runtime Ubuntu instead of ubuntu-latest: GitHub moved the `latest`
+    # label to a newer image (24.04 for 22.04, now 26.04 for 24.04), and the
+    # Playwright/Electron stack is only validated on the LTS image we ship for.
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
