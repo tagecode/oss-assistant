@@ -10,7 +10,9 @@ Download the installer for your platform from the [Releases](https://github.com/
 
 - Windows: `oss-assistant-v{version}-win-x64-setup.exe`
 - macOS: `oss-assistant-v{version}-mac-{arch}.dmg`
-- Linux: `oss-assistant-v{version}-linux-{arch}.AppImage`
+- Linux: `oss-assistant-v{version}-linux-{arch}.AppImage` or the `.deb` package on the same page (the `.deb` is recommended)
+
+> Ubuntu 22.04 and later ship FUSE 3 only, so the AppImage may fail with `error loading libfuse.so.2`: run `sudo apt install libfuse2` first (or `libfuse2t64` on 24.04), or install the `.deb` instead.
 
 > Release packages are not code-signed or notarized. On macOS, click **Open Anyway** in **System Settings → Privacy & Security** on first launch; Windows may show SmartScreen (**More info → Run anyway**). The app never updates silently, so install the latest package manually from Releases. See the [unsigned build notice](UNSIGNED_BUILD.en.md).
 

@@ -98,7 +98,7 @@ E2E_MOCK_CLOUD=1 pnpm test:e2e
 - [ ] `docs/USER_GUIDE.md` 与版本功能一致
 - [ ] GitHub Release 包含自动更新元数据（`latest.yml` / `latest-mac.yml` / `latest-linux.yml` / `latest-linux-arm64.yml` 及 `.blockmap`）
 - [ ] `latest-mac.yml` 同时包含 x64 与 arm64 产物；Linux 各架构有对应 yml，且条目指向本架构安装包
-- [ ] `Build & Release` 的 **Ubuntu 22.04 smoke** 通过（安装 `.deb`、`ldd` 无缺失库、`xvfb-run` 启动并保持运行）
+- [ ] `Build & Release` 的 **Ubuntu 22.04 smoke（x64 / arm64）** 通过：安装 `.deb` 且 `ldd` 无缺失库，`.deb` 与 `.AppImage` 均能在 `xvfb-run` 下启动并保持运行 20 秒
 - [ ] `electron-builder.yml` 中 `publish` 指向 `tagecode/oss-assistant`
 
 ## 回滚预案

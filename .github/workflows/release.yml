@@ -98,44 +98,74 @@ jobs:
           if-no-files-found: error
 
   linux-22-smoke:
-    name: Ubuntu 22.04 smoke
+    name: Ubuntu 22.04 smoke (${{ matrix.arch }})
     needs: build
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-22.04
+            artifact: linux-x64-dist
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+            artifact: linux-arm64-dist
+    runs-on: ${{ matrix.runner }}
 
     steps:
-      - name: Download Linux x64 package
+      - name: Download Linux ${{ matrix.arch }} packages
         uses: actions/download-artifact@v4
         with:
-          name: linux-x64-dist
+          name: ${{ matrix.artifact }}
           path: artifact
 
-      - name: Install package and launch
+      - name: Install packages and launch
         shell: bash
         run: |
           set -euo pipefail
+
+          # Ubuntu 22.04 ships FUSE 3 only, while AppImages mount themselves
+          # through FUSE 2.
           sudo apt-get update
-          sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb libfuse2
+
           deb=$(find "$PWD/artifact" -type f -name '*.deb' -print -quit)
+          appimage=$(find "$PWD/artifact" -type f -name '*.AppImage' -print -quit)
           test -n "$deb"
+          test -n "$appimage"
+          chmod +x "$appimage"
+
           sudo apt-get install -y "$deb"
           executable="/opt/OSS 助手/oss-assistant"
           test -x "$executable"
+
           missing=$(ldd "$executable" | grep 'not found' || true)
           if [ -n "$missing" ]; then
             echo "$missing"
             exit 1
           fi
-          log=$(mktemp)
-          set +e
-          timeout 20s xvfb-run -a "$executable" --no-sandbox --disable-gpu >"$log" 2>&1
-          status=$?
-          set -e
-          cat "$log"
-          if [ "$status" -ne 124 ]; then
-            echo "App exited unexpectedly with status $status"
-            exit 1
-          fi
-          echo "App stayed alive for 20s on Ubuntu 22.04"
+
+          # `timeout` returns 124 when it had to kill the app, which is the
+          # success case here: the app stayed alive for the full 20s.
+          expect_alive() {
+            local label="$1"
+            shift
+            local log
+            log=$(mktemp)
+            set +e
+            timeout 20s "$@" >"$log" 2>&1
+            local status=$?
+            set -e
+            cat "$log"
+            if [ "$status" -ne 124 ]; then
+              echo "$label exited unexpectedly with status $status"
+              exit 1
+            fi
+            echo "$label stayed alive for 20s on Ubuntu 22.04 ($(uname -m))"
+          }
+
+          expect_alive "Installed .deb app" xvfb-run -a "$executable" --no-sandbox --disable-gpu
+          expect_alive "AppImage" xvfb-run -a "$appimage" --no-sandbox --disable-gpu
 
   release:
     name: Create GitHub Release

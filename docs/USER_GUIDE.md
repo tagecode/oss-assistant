@@ -10,7 +10,9 @@
 
 - Windows: `oss-assistant-v{version}-win-x64-setup.exe`
 - macOS: `oss-assistant-v{version}-mac-{arch}.dmg`
-- Linux: `oss-assistant-v{version}-linux-{arch}.AppImage`
+- Linux: `oss-assistant-v{version}-linux-{arch}.AppImage` 或同页的 `.deb` 安装包（推荐 `.deb`）
+
+> Ubuntu 22.04 及更新版本默认只带 FUSE 3，AppImage 启动时可能报 `error loading libfuse.so.2`：先执行 `sudo apt install libfuse2`（24.04 上为 `libfuse2t64`），或直接安装 `.deb` 包。
 
 > 发布包未做代码签名和 Apple 公证。macOS 首次打开需要在「系统设置 → 隐私与安全性」中点击「仍要打开」；Windows 可能触发 SmartScreen「更多信息 → 仍要运行」。应用不会静默更新，需按提示从 Releases 手动下载安装包。详见 [未签名构建说明](UNSIGNED_BUILD.md)。
 
