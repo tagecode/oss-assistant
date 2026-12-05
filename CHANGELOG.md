@@ -5,14 +5,14 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.4.0] - 2026-12-05
 
 ### Added
 
 - **上传目标路径选择**：上传前弹窗确认远端目标路径，默认当前浏览目录，可改为任意子路径或存储桶根目录；路径会合并多余斜杠并拒绝 `.`/`..` 段
 - **批量任务整体进度**：同一次上传/下载/删除创建的任务共享批次，任务中心按批次显示整体百分比与完成数，底部状态栏同步显示整体进度条
 - **真实云界面验收用例**：新增 `real-cloud-ui.spec.ts`，用真实账号走界面全流程（目标路径上传含分片、批量整体进度、下载校验、批量删除），接入手动触发的 `Real cloud E2E` workflow
-- **三平台安装包冒烟**：`Build & Release` 在 Linux 之外新增 `windows-smoke`（静默安装 x64 安装包并启动）与 `macos-smoke`（挂载 arm64 DMG、复制应用后启动），任一冒烟失败都不会发布 Release
+- **三平台安装包冒烟**：`Build & Release` 在 Linux 之外新增 `windows-smoke`（静默安装 x64 安装包并启动）与 `macos-smoke`（挂载 DMG、复制应用后启动，arm64 与 x64 各跑一次），任一冒烟失败都不会发布 Release；Linux 冒烟扩展为 x64/arm64 矩阵，并同时验证 `.deb` 与 `.AppImage`（自动安装 `libfuse2`）
 - **性能基线**：新增 `performance.spec.ts`（冷启动 5 次取中位数、Mock 灌入 1000 个对象测列表加载）与 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)，把 PRD §5.1 的两个数字变成可重复测量的用例
 - **真实云性能实测**：新增 `real-cloud-performance.spec.ts`，用真实账号灌入 1000 个对象后测量列举 IPC 与首行渲染耗时，跑完自动清理，补上 Mock 无法覆盖的网络往返
 
@@ -146,6 +146,7 @@
 - Access Key 与 Secret 不以明文写入本地持久化文件
 - 诊断日志与错误提示经过脱敏处理，不包含明文密钥
 
+[1.4.0]: https://github.com/tagecode/oss-assistant/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tagecode/oss-assistant/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tagecode/oss-assistant/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/tagecode/oss-assistant/compare/v1.1.1...v1.1.2
