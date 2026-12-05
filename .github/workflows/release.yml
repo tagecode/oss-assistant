@@ -52,7 +52,10 @@ jobs:
               release/oss-assistant-v*-setup.exe
               release/latest.yml
               release/*.blockmap
-          - os: ubuntu-latest
+          # Pin the image instead of `ubuntu-latest`: the rolling label has
+          # already moved to a newer Ubuntu and would silently raise the
+          # glibc baseline of the shipped binaries.
+          - os: ubuntu-24.04
             platform: linux
             arch: x64
             artifact_glob: |
@@ -203,9 +206,17 @@ jobs:
           Write-Output "Windows installer launched and stayed alive for 25s ($($exe.FullName))"
 
   macos-smoke:
-    name: macOS installer smoke (${{ runner.arch }})
+    name: macOS installer smoke (${{ matrix.arch }})
     needs: build
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Download macOS packages
@@ -219,12 +230,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          arch=$(uname -m)
-          if [ "$arch" = "arm64" ]; then
-            dmg=$(find artifact -type f -name '*mac-arm64.dmg' -print -quit)
-          else
-            dmg=$(find artifact -type f -name '*mac-x64.dmg' -print -quit)
-          fi
+          # The matrix pins the image, so pick the DMG by the architecture it
+          # was built for instead of trusting `uname -m` on the runner.
+          arch="${{ matrix.arch }}"
+          dmg=$(find artifact -type f -name "*mac-${arch}.dmg" -print -quit)
           if [ -z "$dmg" ]; then
             dmg=$(find artifact -type f -name '*.dmg' -print -quit)
           fi
@@ -268,7 +277,7 @@ jobs:
           fi
           kill "$pid" || true
 
-          echo "macOS installer launched and stayed alive for 25s ($dmg, $(uname -m))"
+          echo "macOS installer launched and stayed alive for 25s ($dmg, $arch)"
 
   release:
     name: Create GitHub Release
